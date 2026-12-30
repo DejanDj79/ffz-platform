@@ -496,7 +496,9 @@ export function DashboardFunded() {
               <span>TODAY</span>
               <strong
                 className={
-                  highImpactToday > 0
+                  !calendar
+                    ? styles.neutral
+                    : highImpactToday > 0
                     ? styles.riskHigh
                     : mediumImpactToday > 0
                       ? styles.riskMedium

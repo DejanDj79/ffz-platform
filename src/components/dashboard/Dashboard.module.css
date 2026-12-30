@@ -849,3 +849,5 @@
 .equityChart { min-height: 0; height: auto; align-self: center; }
 .chartScale { position: static; display: flex; flex-direction: column; justify-content: space-between; padding: 2.5% 0; font-size: 11px; text-align: right; }
 .chartDates { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; color: var(--slate-muted); font-size: 11px; }
+.quickActions a { grid-template-columns: minmax(0, 1fr); }
+.marketRiskStatus, .nextEvent { padding: 10px 0; border: 0; border-top: 1px solid var(--slate-line); }
