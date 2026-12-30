@@ -18,8 +18,10 @@ import {
 } from "@/lib/economic-calendar/client-utils";
 import {
   calculateDashboardSummary,
+  calculatePerformanceSummary,
   type EquityPoint,
 } from "@/lib/dashboard/summary";
+import { EQUITY_PERIODS, tradesForEquityPeriod, type EquityPeriod } from "@/lib/dashboard/equity-period";
 import { DashboardRecentTrades } from "./DashboardRecentTrades";
 import styles from "./Dashboard.module.css";
 
@@ -62,13 +64,13 @@ function EquityChart({ points }: { points: EquityPoint[] }) {
 
   const values = [0, ...points.map((point) => point.value)];
   const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = Math.max(1, max - min);
+  const max = Math.max(...values) + (values.every((value) => value === 0) ? 1 : 0);
+  const span = max - min;
 
   const chartPoints = [
     { timestamp: points[0].timestamp, value: 0 },
     ...points,
-  ].slice(-40);
+  ];
 
   const coords = chartPoints.map((point, index) => {
     const x =
@@ -85,7 +87,6 @@ function EquityChart({ points }: { points: EquityPoint[] }) {
     .join(" ");
 
   const zeroY = padY + ((max - 0) / span) * (height - padY * 2);
-  const last = points.at(-1)?.value ?? 0;
 
   return (
     <div className={styles.chartWrap}>
@@ -95,17 +96,6 @@ function EquityChart({ points }: { points: EquityPoint[] }) {
         role="img"
         aria-label="Journal cumulative net P&L equity curve"
       >
-        <defs>
-          <linearGradient id="equityStroke" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#30d0f8" />
-            <stop offset="100%" stopColor="#a070e8" />
-          </linearGradient>
-          <linearGradient id="equityFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#30d0f8" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#30d0f8" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
         {[0.25, 0.5, 0.75].map((ratio) => (
           <line
             key={ratio}
@@ -128,16 +118,21 @@ function EquityChart({ points }: { points: EquityPoint[] }) {
         )}
 
         <path
-          d={`${path} L${coords.at(-1)?.x ?? width - padX},${height - padY} L${coords[0]?.x ?? padX},${height - padY} Z`}
-          fill="url(#equityFill)"
+          d={`${path} L${coords.at(-1)?.x ?? width - padX},${zeroY} L${coords[0]?.x ?? padX},${zeroY} Z`}
+          fill="var(--slate-accent)" fillOpacity=".07"
         />
-        <path d={path} fill="none" stroke="url(#equityStroke)" strokeWidth="3" />
+        <path d={path} fill="none" stroke="var(--slate-accent)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
 
       <div className={styles.chartScale}>
         <span>{money.format(max)}</span>
-        <strong className={toneClass(last)}>{formatSignedMoney(last)}</strong>
+        <span>{money.format((max + min) / 2)}</span>
         <span>{money.format(min)}</span>
+      </div>
+      <div className={styles.chartDates}>
+        <span>{new Date(points[0].timestamp).toLocaleDateString()}</span>
+        <span>{points.length} closed {points.length === 1 ? "trade" : "trades"}</span>
+        <span>{new Date(points.at(-1)!.timestamp).toLocaleDateString()}</span>
       </div>
     </div>
   );
@@ -149,6 +144,7 @@ export function DashboardFunded() {
   const [ledgerEntries, setLedgerEntries] = useState<LedgerEntryApiModel[]>([]);
   const [calendar, setCalendar] = useState<EconomicCalendarPayload | null>(null);
   const [now, setNow] = useState(() => new Date());
+  const [period, setPeriod] = useState<EquityPeriod>("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -202,6 +198,12 @@ export function DashboardFunded() {
     [challenges, trades, ledgerEntries, now],
   );
 
+  // Period controls affect only the chart. Reuse the existing closed-trade calculation.
+  const chart = useMemo(() => {
+    if (period === "All") return summary.performance.equityCurve;
+    return calculatePerformanceSummary(tradesForEquityPeriod(trades, period, now), now).equityCurve;
+  }, [period, trades, now, summary.performance.equityCurve]);
+
   const challenge = summary.challenge.challenge;
   const funded = summary.challenge.isFunded;
 
@@ -238,6 +240,7 @@ export function DashboardFunded() {
 
   return (
     <main className={styles.page}>
+      {loading && <p className={styles.loading} role="status">Loading dashboard…</p>}
       {error && (
         <div className={styles.error}>
           <span>{error}</span>
@@ -249,20 +252,28 @@ export function DashboardFunded() {
 
       <section className={styles.topBar}>
         <div>
-          <span className={styles.eyebrow}>TRADING COMMAND CENTER</span>
           <h1>Dashboard</h1>
-          <p>Challenge health, trading performance, market risk and real money in one view.</p>
+          <p suppressHydrationWarning>{now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · Local time</p>
         </div>
 
         <div className={styles.topActions}>
-          <Link href="/tools/risk-calculator">CALCULATE RISK</Link>
-          <Link href="/journal">LOG TRADE</Link>
+          <Link href="/trading-desk">Trading Desk ↗</Link>
         </div>
       </section>
 
       <section className={styles.kpiGrid}>
         <article className={styles.kpiCard}>
-          <span>TODAY P&amp;L</span>
+          <span>Account balance</span>
+          <strong>{challenge ? money.format(challenge.currentBalance) : "—"}</strong>
+          <small>{challenge?.name ?? "No active account"}</small>
+        </article>
+        <article className={styles.kpiCard}>
+          <span>Drawdown buffer</span>
+          <strong>{challenge ? money.format(summary.challenge.remainingDrawdown) : "—"}</strong>
+          <small>Selected primary account</small>
+        </article>
+        <article className={styles.kpiCard}>
+          <span>Today’s net P&amp;L</span>
           <strong className={toneClass(summary.performance.todayPnl)}>
             {formatSignedMoney(summary.performance.todayPnl)}
           </strong>
@@ -270,7 +281,7 @@ export function DashboardFunded() {
         </article>
 
         <article className={styles.kpiCard}>
-          <span>MONTH P&amp;L</span>
+          <span>Month net P&amp;L</span>
           <strong className={toneClass(summary.performance.monthPnl)}>
             {formatSignedMoney(summary.performance.monthPnl)}
           </strong>
@@ -278,7 +289,7 @@ export function DashboardFunded() {
         </article>
 
         <article className={styles.kpiCard}>
-          <span>WIN RATE</span>
+          <span>Win rate</span>
           <strong>
             {summary.journal.winRate == null ? "—" : `${summary.journal.winRate}%`}
           </strong>
@@ -288,7 +299,7 @@ export function DashboardFunded() {
         </article>
 
         <article className={styles.kpiCard}>
-          <span>PROFIT FACTOR</span>
+          <span>Profit factor</span>
           <strong>
             {summary.journal.profitFactor == null
               ? "—"
@@ -301,10 +312,27 @@ export function DashboardFunded() {
       </section>
 
       <section className={styles.commandGrid}>
+        <article className={`${styles.panel} ${styles.chartPanel}`}>
+          <div className={styles.panelHeader}>
+            <div>
+              <span>Net P&amp;L</span>
+              <small>Closed trades · All journal accounts · {period === "All" ? "All time" : period === "Week" ? "This week (Monday–Sunday)" : period === "Month" ? "This month" : "Today"}</small>
+            </div>
+            <div className={styles.chartControls}>
+              {EQUITY_PERIODS.map((value) => (
+                <button key={value} type="button" aria-pressed={period === value}
+                  onClick={() => setPeriod(value)}>{value}</button>
+              ))}
+            </div>
+          </div>
+          <strong className={styles.chartTotal + " " + toneClass(chart.at(-1)?.value ?? 0)}>{formatSignedMoney(chart.at(-1)?.value ?? 0)}</strong>
+          <EquityChart points={chart} />
+        </article>
+
         <article className={`${styles.panel} ${styles.challengePanel}`}>
           <div className={styles.panelHeader}>
             <div>
-              <span>{funded ? "ACTIVE FUNDED ACCOUNT" : "ACTIVE CHALLENGE"}</span>
+              <span>{funded ? "Funded account" : "Evaluation progress"}</span>
               <small>{challenge ? `${challenge.propFirm} · ${challenge.phase.replaceAll("_", " ")}` : "No challenge selected"}</small>
             </div>
             {challenge && (
@@ -325,7 +353,7 @@ export function DashboardFunded() {
                   <p>{money.format(challenge.accountSize)} account</p>
                 </div>
                 <div className={styles.balanceBlock}>
-                  <span>CURRENT BALANCE</span>
+                  <span>Current balance</span>
                   <strong>{money.format(challenge.currentBalance)}</strong>
                   <small className={toneClass(summary.challenge.pnl)}>
                     {formatSignedMoney(summary.challenge.pnl)} from start
@@ -385,7 +413,7 @@ export function DashboardFunded() {
                   <b>{number.format(funded ? summary.challenge.payoutReadinessPct : summary.challenge.targetProgressPct)}%</b>
                 </div>
                 <div className={styles.progressTrack}>
-                  <i style={{ width: `${Math.min(100, funded ? summary.challenge.payoutReadinessPct : summary.challenge.targetProgressPct)}%` }} />
+                  <i style={{ width: `${Math.max(0, Math.min(100, funded ? summary.challenge.payoutReadinessPct : summary.challenge.targetProgressPct))}%` }} />
                 </div>
 
                 <div className={styles.barLabel}>
@@ -393,7 +421,7 @@ export function DashboardFunded() {
                   <b>{number.format(summary.challenge.remainingDrawdownPct)}%</b>
                 </div>
                 <div className={`${styles.progressTrack} ${styles.drawdownTrack}`}>
-                  <i style={{ width: `${Math.min(100, summary.challenge.remainingDrawdownPct)}%` }} />
+                  <i style={{ width: `${Math.max(0, Math.min(100, summary.challenge.remainingDrawdownPct))}%` }} />
                 </div>
               </div>
 
@@ -409,13 +437,58 @@ export function DashboardFunded() {
           )}
         </article>
 
+      </section>
+
+      <section className={styles.bottomGrid}>
+        <article className={`${styles.panel} ${styles.activityPanel}`}>
+          <div className={styles.panelHeader}>
+            <div>
+              <span>Recent trades</span>
+              <small>Latest 5 closed journal trades</small>
+            </div>
+            <Link href="/journal">Journal →</Link>
+          </div>
+
+          <DashboardRecentTrades
+            trades={trades}
+            challenges={challenges}
+            loading={loading}
+          />
+        </article>
+
+        <article className={`${styles.panel} ${styles.moneyPanel}`}>
+          <div className={styles.panelHeader}>
+            <div>
+              <span>Real money</span>
+              <small>Actual cash flow outside trading P&amp;L</small>
+            </div>
+            <Link href="/ledger">Ledger →</Link>
+          </div>
+
+          <div className={styles.moneyBody}>
+            <span>NET CASH FLOW</span>
+            <strong className={toneClass(summary.ledger.netCashFlow)}>
+              {formatSignedMoney(summary.ledger.netCashFlow)}
+            </strong>
+            <p>Money received minus challenge fees, resets and other paid costs.</p>
+
+            <div className={styles.moneyStats}>
+              <div><span>PAID</span><strong className={styles.negative}>{money.format(summary.ledger.totalExpenses)}</strong></div>
+              <div><span>RECEIVED</span><strong className={styles.positive}>{money.format(summary.ledger.totalIncome)}</strong></div>
+              <div><span>PAYOUTS</span><strong>{money.format(summary.ledger.payouts)}</strong></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section className={styles.performanceGrid}>
         <article className={`${styles.panel} ${styles.marketPanel}`}>
           <div className={styles.panelHeader}>
             <div>
-              <span>MARKET RISK</span>
+              <span>Market risk</span>
               <small>US / USD economic events</small>
             </div>
-            <Link href="/economic-calendar">CALENDAR →</Link>
+            <Link href="/economic-calendar">Calendar →</Link>
           </div>
 
           <div className={styles.marketRiskBody}>
@@ -423,7 +496,9 @@ export function DashboardFunded() {
               <span>TODAY</span>
               <strong
                 className={
-                  highImpactToday > 0
+                  !calendar
+                    ? styles.neutral
+                    : highImpactToday > 0
                     ? styles.riskHigh
                     : mediumImpactToday > 0
                       ? styles.riskMedium
@@ -461,39 +536,20 @@ export function DashboardFunded() {
 
           <div className={styles.quickActions}>
             <Link href="/tools/risk-calculator">
-              <span>01</span>
               <div><strong>Risk Calculator</strong><small>Size the next setup</small></div>
             </Link>
             <Link href="/journal">
-              <span>02</span>
               <div><strong>Journal</strong><small>Log or review trades</small></div>
             </Link>
             <Link href="/ledger">
-              <span>03</span>
               <div><strong>Real Money</strong><small>Fees, resets and payouts</small></div>
             </Link>
           </div>
         </article>
-      </section>
-
-      <section className={styles.performanceGrid}>
-        <article className={`${styles.panel} ${styles.chartPanel}`}>
-          <div className={styles.panelHeader}>
-            <div>
-              <span>JOURNAL EQUITY CURVE</span>
-              <small>Cumulative closed-trade net P&amp;L</small>
-            </div>
-            <strong className={toneClass(summary.journal.netPnl)}>
-              {formatSignedMoney(summary.journal.netPnl)}
-            </strong>
-          </div>
-          <EquityChart points={summary.performance.equityCurve} />
-        </article>
-
         <article className={`${styles.panel} ${styles.performancePanel}`}>
           <div className={styles.panelHeader}>
             <div>
-              <span>PERFORMANCE</span>
+              <span>Performance</span>
               <small>Closed-trade quality metrics</small>
             </div>
           </div>
@@ -509,47 +565,8 @@ export function DashboardFunded() {
         </article>
       </section>
 
-      <section className={styles.bottomGrid}>
-        <article className={`${styles.panel} ${styles.activityPanel}`}>
-          <div className={styles.panelHeader}>
-            <div>
-              <span>RECENT TRADES</span>
-              <small>Latest 5 closed journal trades</small>
-            </div>
-            <Link href="/journal">JOURNAL →</Link>
-          </div>
 
-          <DashboardRecentTrades
-            trades={trades}
-            challenges={challenges}
-            loading={loading}
-          />
-        </article>
-
-        <article className={`${styles.panel} ${styles.moneyPanel}`}>
-          <div className={styles.panelHeader}>
-            <div>
-              <span>REAL MONEY</span>
-              <small>Actual cash flow outside trading P&amp;L</small>
-            </div>
-            <Link href="/ledger">LEDGER →</Link>
-          </div>
-
-          <div className={styles.moneyBody}>
-            <span>NET CASH FLOW</span>
-            <strong className={toneClass(summary.ledger.netCashFlow)}>
-              {formatSignedMoney(summary.ledger.netCashFlow)}
-            </strong>
-            <p>Money received minus challenge fees, resets and other paid costs.</p>
-
-            <div className={styles.moneyStats}>
-              <div><span>PAID</span><strong className={styles.negative}>{money.format(summary.ledger.totalExpenses)}</strong></div>
-              <div><span>RECEIVED</span><strong className={styles.positive}>{money.format(summary.ledger.totalIncome)}</strong></div>
-              <div><span>PAYOUTS</span><strong>{money.format(summary.ledger.payouts)}</strong></div>
-            </div>
-          </div>
-        </article>
-      </section>
     </main>
   );
 }
+
