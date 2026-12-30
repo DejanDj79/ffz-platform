@@ -1,7 +1,7 @@
 .page {
   width: 100%;
   padding: 0 0 8px;
-  color: #eef4f8;
+  color: var(--slate-text);
 }
 
 .error {
@@ -12,17 +12,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  border: 1px solid rgba(255,115,127,.28);
-  border-radius: 9px;
-  color: #ff9ca4;
-  background: rgba(255,115,127,.055);
+  border: 1px solid color-mix(in srgb, var(--slate-negative) 48%, transparent);
+  border-radius: var(--slate-radius);
+  color: var(--slate-negative);
+  background: color-mix(in srgb, var(--slate-negative) 5.5%, transparent);
   font-size: 13px;
 }
 
 .error button {
   border: 0;
   cursor: pointer;
-  color: #30d0f8;
+  color: var(--slate-accent);
   background: transparent;
   font: inherit;
   font-size: 13px;
@@ -33,19 +33,15 @@
 .panel,
 .kpiCard,
 .performanceStrip article {
-  border: 1px solid rgba(68,91,109,.42);
-  background:
-    radial-gradient(circle at 100% 0%, rgba(160,112,232,.035), transparent 34%),
-    linear-gradient(180deg, rgba(14,26,35,.95), rgba(7,15,22,.98));
-  box-shadow:
-    inset 0 1px rgba(255,255,255,.02),
-    0 10px 30px rgba(0,0,0,.08);
+  border: 1px solid var(--slate-line);
+  background: var(--slate-surface);
+  box-shadow: none;
 }
 
 .filterPanel {
   margin-bottom: 14px;
   padding: 13px 14px;
-  border-radius: 11px;
+  border-radius: var(--slate-radius);
 }
 
 .filters {
@@ -81,19 +77,19 @@
 .kpiCard > span,
 .performanceStrip span,
 .readoutBody span {
-  color: #81919c;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: .09em;
+  letter-spacing: .025em;
 }
 
 .filters select,
 .filters button {
   min-height: 38px;
-  border: 1px solid rgba(66,88,104,.5);
-  border-radius: 7px;
-  color: #d4dee4;
-  background: linear-gradient(180deg, #101c25, #0a151d);
+  border: 1px solid var(--slate-control-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-text);
+  background: var(--slate-raised);
   font: inherit;
   font-size: 12.5px;
 }
@@ -108,24 +104,24 @@
 .filters select:focus,
 .filters button:focus-visible {
   outline: none;
-  border-color: rgba(48,208,248,.72);
-  box-shadow: 0 0 0 2px rgba(48,208,248,.08);
+  border-color: color-mix(in srgb, var(--slate-accent) 72%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--slate-accent) 35%, transparent);
 }
 
 .filters button {
   min-width: 70px;
   padding: 0 11px;
   cursor: pointer;
-  color: #30d0f8;
-  border-color: rgba(48,208,248,.32);
-  background: rgba(48,208,248,.045);
+  color: var(--slate-accent);
+  border-color: color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-accent) 4.5%, transparent);
   font-weight: 500;
   letter-spacing: .05em;
 }
 
 .filters button:hover {
-  border-color: rgba(48,208,248,.55);
-  background: rgba(48,208,248,.075);
+  border-color: color-mix(in srgb, var(--slate-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--slate-accent) 7.5%, transparent);
 }
 
 .kpiGrid {
@@ -139,7 +135,7 @@
   min-width: 0;
   min-height: 108px;
   padding: 14px 14px 13px;
-  border-radius: 10px;
+  border-radius: var(--slate-radius);
   position: relative;
   overflow: hidden;
 }
@@ -149,7 +145,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 3px;
-  background: linear-gradient(90deg, #30d0f8, #a070e8);
+  background: transparent;
   opacity: .72;
 }
 
@@ -164,14 +160,14 @@
 .kpiCard small {
   display: block;
   margin-top: 8px;
-  color: #758792;
+  color: var(--slate-muted);
   font-size: 12px;
   line-height: 1.4;
 }
 
-.positive { color: #45dbad !important; }
-.negative { color: #ff737f !important; }
-.neutral { color: #9aa7b0 !important; }
+.positive { color: var(--slate-positive) !important; }
+.negative { color: var(--slate-negative) !important; }
+.neutral { color: var(--slate-muted) !important; }
 
 .proGateSpacing {
   margin: 16px 0 28px;
@@ -192,7 +188,7 @@
 
 .panel {
   min-width: 0;
-  border-radius: 11px;
+  border-radius: var(--slate-radius);
   overflow: hidden;
 }
 
@@ -203,8 +199,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  border-bottom: 1px solid rgba(66,87,103,.38);
-  background: rgba(255,255,255,.014);
+  border-bottom: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 1.4%, transparent);
 }
 
 .panelHeader > div {
@@ -214,14 +210,14 @@
 }
 
 .panelHeader span {
-  color: #e0eaf0;
+  color: var(--slate-text);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .1em;
+  letter-spacing: .025em;
 }
 
 .panelHeader small {
-  color: #7b8b96;
+  color: var(--slate-muted);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -236,7 +232,7 @@
   min-height: 360px;
   position: relative;
   padding: 17px 14px;
-  background: linear-gradient(180deg, rgba(255,255,255,.006), transparent);
+  background: transparent;
 }
 
 .equityChart {
@@ -246,13 +242,13 @@
 }
 
 .gridLine {
-  stroke: rgba(100,124,140,.15);
+  stroke: color-mix(in srgb, var(--slate-muted) 15%, transparent);
   stroke-width: 1;
   stroke-dasharray: 3 5;
 }
 
 .zeroLine {
-  stroke: rgba(169,184,194,.3);
+  stroke: color-mix(in srgb, var(--slate-muted) 30%, transparent);
   stroke-width: 1;
   stroke-dasharray: 4 5;
 }
@@ -264,7 +260,7 @@
   justify-content: space-between;
   gap: 12px;
   pointer-events: none;
-  color: #70828e;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 
@@ -278,7 +274,7 @@
   display: grid;
   place-items: center;
   padding: 18px;
-  color: #73848f;
+  color: var(--slate-muted);
   font-size: 13px;
   text-align: center;
 }
@@ -293,7 +289,7 @@
   align-items: stretch;
   gap: 6px;
   overflow-x: auto;
-  background: linear-gradient(180deg, rgba(255,255,255,.006), transparent);
+  background: transparent;
 }
 
 .dailyColumn {
@@ -308,7 +304,7 @@
 
 .dailyValue {
   overflow: hidden;
-  color: #93a2ab;
+  color: var(--slate-muted);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -320,11 +316,10 @@
   align-self: start;
   height: var(--daily-axis-height);
   width: 100%;
-  border-top: 1px solid rgba(101,124,139,.08);
-  border-bottom: 1px solid rgba(101,124,139,.08);
-  background:
-    linear-gradient(to bottom, transparent 49.6%, rgba(158,179,192,.22) 49.8%, rgba(158,179,192,.22) 50.2%, transparent 50.4%),
-    linear-gradient(180deg, rgba(69,219,173,.012), rgba(255,255,255,.003) 50%, rgba(255,115,127,.012));
+  border-top: 1px solid var(--slate-line);
+  border-bottom: 1px solid var(--slate-line);
+  background: linear-gradient(to bottom, transparent 49.6%, color-mix(in srgb, var(--slate-text) 22%, transparent) 49.8%, color-mix(in srgb, var(--slate-text) 22%, transparent) 50.2%, transparent 50.4%),
+    linear-gradient(180deg, color-mix(in srgb, var(--slate-positive) 1.2%, transparent), color-mix(in srgb, var(--slate-text) 0.3%, transparent) 50%, color-mix(in srgb, var(--slate-negative) 1.2%, transparent));
 }
 
 .dailyAxis i {
@@ -339,17 +334,17 @@
 .barPositive {
   bottom: 50%;
   transform-origin: center bottom !important;
-  border-radius: 4px 4px 1px 1px;
-  background: linear-gradient(180deg, #45dbad, rgba(69,219,173,.38));
-  box-shadow: 0 0 12px rgba(69,219,173,.08);
+  border-radius: var(--slate-radius);
+  background: var(--slate-positive);
+  box-shadow: none;
 }
 
 .barNegative {
   top: 50%;
   transform-origin: center top !important;
-  border-radius: 1px 1px 4px 4px;
-  background: linear-gradient(180deg, rgba(255,115,127,.42), #ff737f);
-  box-shadow: 0 0 12px rgba(255,115,127,.07);
+  border-radius: var(--slate-radius);
+  background: var(--slate-negative);
+  box-shadow: none;
 }
 
 .dailyColumn small {
@@ -358,9 +353,9 @@
   z-index: 2;
   transform: translateX(-50%);
   padding: 2px 3px;
-  border-radius: 3px;
-  color: #82939e;
-  background: rgba(7,15,22,.82);
+  border-radius: var(--slate-radius);
+  color: var(--slate-muted);
+  background: var(--slate-surface);
   font-size: 14px;
   line-height: 1;
   white-space: nowrap;
@@ -388,7 +383,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  border-radius: 9px;
+  border-radius: var(--slate-radius);
 }
 
 .performanceStrip strong {
@@ -426,7 +421,7 @@
 .breakdownTable td {
   padding: 12px 14px;
   text-align: right;
-  border-bottom: 1px solid rgba(64,84,99,.22);
+  border-bottom: 1px solid var(--slate-line);
   white-space: nowrap;
 }
 
@@ -440,24 +435,24 @@
 }
 
 .breakdownTable th {
-  color: #6f818d;
-  background: rgba(255,255,255,.012);
+  color: var(--slate-muted);
+  background: color-mix(in srgb, var(--slate-text) 1.2%, transparent);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: .07em;
+  letter-spacing: .025em;
 }
 
 .breakdownTable td {
-  color: #9aa9b2;
+  color: var(--slate-muted);
 }
 
 .breakdownTable td strong {
-  color: #d4e0e6;
+  color: var(--slate-text);
   font-size: 13px;
 }
 
 .breakdownTable tbody tr:hover {
-  background: rgba(48,208,248,.018);
+  background: color-mix(in srgb, var(--slate-accent) 1.8%, transparent);
 }
 
 .tableEmpty {
@@ -479,9 +474,9 @@
 
 .readoutBody > div {
   padding: 12px 13px;
-  border: 1px solid rgba(61,82,97,.32);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(255,255,255,.018), rgba(255,255,255,.006));
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: transparent;
 }
 
 .readoutBody strong {
@@ -493,13 +488,13 @@
 .readoutBody small {
   display: block;
   margin-top: 4px;
-  color: #778994;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 
 .readoutBody p {
   margin: 0;
-  color: #8797a1;
+  color: var(--slate-muted);
   font-size: 12.5px;
   line-height: 1.6;
 }
@@ -510,7 +505,7 @@
 }
 
 .loading {
-  color: #30d0f8 !important;
+  color: var(--slate-accent) !important;
 }
 
 @media (max-width: 1280px) {
@@ -600,3 +595,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Slate metric strip: one shared surface, thin separators, no decorative glow. */
+.kpiGrid { gap: 1px; background: var(--slate-line); border-block: 1px solid var(--slate-line); }
+.kpiCard { border: 0; background: var(--slate-bg); overflow-wrap: anywhere; }
+.kpiCard::after { content: none; }
+.kpiCard strong { font-weight: 500; line-height: 1.2; }

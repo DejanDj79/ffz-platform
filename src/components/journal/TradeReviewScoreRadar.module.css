@@ -28,50 +28,50 @@
 
 .scoreGrid {
   fill: none;
-  stroke: rgba(108, 128, 141, .14);
+  stroke: color-mix(in srgb, var(--slate-muted) 14%, transparent);
   stroke-width: 1;
 }
 
 .scoreGridOuter {
-  fill: rgba(48, 208, 248, .008);
-  stroke: rgba(108, 128, 141, .25);
+  fill: color-mix(in srgb, var(--slate-accent) 0.8%, transparent);
+  stroke: color-mix(in srgb, var(--slate-muted) 25%, transparent);
   stroke-width: 1;
 }
 
 .scoreAxis {
-  stroke: rgba(108, 128, 141, .17);
+  stroke: color-mix(in srgb, var(--slate-muted) 17%, transparent);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
 .scoreArea {
-  fill: rgba(108, 91, 220, .22);
+  fill: color-mix(in srgb, var(--slate-accent) 22%, transparent);
   stroke: none;
 }
 
 .scoreOutline {
   fill: none;
-  stroke: #8c76ea;
+  stroke: var(--slate-accent);
   stroke-width: 2;
-  filter: drop-shadow(0 0 4px rgba(140, 118, 234, .22));
+  filter: none;
 }
 
 .scoreDot {
-  fill: #30d0f8;
-  stroke: #071016;
+  fill: var(--slate-accent);
+  stroke: var(--slate-bg);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 
 .scoreAxisLabel {
-  fill: #788b96;
+  fill: var(--slate-muted);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: .045em;
 }
 
 .scoreAxisValue {
-  fill: #b9c7ce;
+  fill: var(--slate-text);
   font-size: 12px;
   font-weight: 600;
 }
@@ -82,7 +82,7 @@
   align-items: center;
   gap: 10px;
   padding-top: 7px;
-  border-top: 1px solid rgba(75, 96, 111, .22);
+  border-top: 1px solid var(--slate-line);
 }
 
 .scoreNumber {
@@ -93,14 +93,14 @@
 }
 
 .scoreNumber strong {
-  color: #eef7fa;
+  color: var(--slate-text);
   font-size: 29px;
   line-height: 1;
   font-weight: 600;
 }
 
 .scoreNumber span {
-  color: #718591;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -119,18 +119,18 @@
 
 .scoreStatus strong {
   padding: 3px 6px;
-  border: 1px solid rgba(48, 208, 248, .25);
-  border-radius: 999px;
-  color: #a8eafb;
-  background: rgba(48, 208, 248, .055);
-  font-size: 9.5px;
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  border-radius: var(--slate-radius);
+  color: var(--slate-accent);
+  background: color-mix(in srgb, var(--slate-accent) 5.5%, transparent);
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .06em;
 }
 
 .scoreStatus span,
 .scoreMeta small {
-  color: #70838e;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 
@@ -147,7 +147,7 @@
   .scoreSummary {
     grid-template-columns: auto minmax(0, 1fr);
     border-top: 0;
-    border-left: 1px solid rgba(75, 96, 111, .22);
+    border-left: 1px solid var(--slate-line);
     padding-top: 0;
     padding-left: 16px;
   }
@@ -161,7 +161,7 @@
 
   .scoreSummary {
     border-left: 0;
-    border-top: 1px solid rgba(75, 96, 111, .22);
+    border-top: 1px solid var(--slate-line);
     padding-left: 0;
     padding-top: 7px;
   }

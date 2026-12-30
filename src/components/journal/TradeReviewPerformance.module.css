@@ -1,12 +1,10 @@
 .section {
   margin-top: 18px;
   padding: 16px;
-  border: 1px solid rgba(68,91,109,.42);
-  border-radius: 11px;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(160,112,232,.035), transparent 34%),
-    linear-gradient(180deg, rgba(14,26,35,.95), rgba(7,15,22,.98));
-  box-shadow: inset 0 1px rgba(255,255,255,.02), 0 10px 30px rgba(0,0,0,.08);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
+  box-shadow: none;
 }
 
 .header {
@@ -23,20 +21,20 @@
 }
 
 .heading span {
-  color: #83939d;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
 }
 
 .heading strong {
-  color: #e7eff4;
+  color: var(--slate-text);
   font-size: 19px;
   font-weight: 600;
 }
 
 .heading small {
-  color: #71838f;
+  color: var(--slate-muted);
   font-size: 14px;
 }
 
@@ -53,9 +51,9 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 3px;
-  border: 1px solid rgba(72,94,110,.4);
-  border-radius: 7px;
-  background: rgba(4,10,15,.36);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-bg) 36%, transparent);
 }
 
 .periods button,
@@ -69,8 +67,8 @@
   min-width: 58px;
   min-height: 29px;
   padding: 0 8px;
-  border-radius: 5px;
-  color: #788b96;
+  border-radius: var(--slate-radius);
+  color: var(--slate-muted);
   background: transparent;
   font-size: 12px;
   font-weight: 600;
@@ -79,14 +77,14 @@
 }
 
 .periods button:hover {
-  color: #b8c5cc;
-  background: rgba(255,255,255,.018);
+  color: var(--slate-text);
+  background: color-mix(in srgb, var(--slate-text) 1.8%, transparent);
 }
 
 .periods .activePeriod {
-  color: #eaf7fb;
-  background: rgba(48,208,248,.09);
-  box-shadow: inset 0 0 0 1px rgba(48,208,248,.22);
+  color: var(--slate-text);
+  background: color-mix(in srgb, var(--slate-accent) 9%, transparent);
+  box-shadow: none;
 }
 
 .navigator {
@@ -94,27 +92,27 @@
   display: grid;
   grid-template-columns: 32px minmax(154px, auto) 32px;
   align-items: center;
-  border: 1px solid rgba(72,94,110,.4);
-  border-radius: 7px;
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
   overflow: hidden;
-  background: rgba(4,10,15,.28);
+  background: color-mix(in srgb, var(--slate-bg) 28%, transparent);
 }
 
 .navigator button {
   height: 100%;
-  color: #30d0f8;
+  color: var(--slate-accent);
   background: transparent;
   font-size: 20px;
   line-height: 1;
 }
 
 .navigator button:hover {
-  background: rgba(48,208,248,.055);
+  background: color-mix(in srgb, var(--slate-accent) 5.5%, transparent);
 }
 
 .navigator span {
   padding: 0 10px;
-  color: #9dabb4;
+  color: var(--slate-muted);
   text-align: center;
   font-size: 12px;
   font-weight: 500;
@@ -134,20 +132,20 @@
   display: grid;
   align-content: center;
   gap: 7px;
-  border: 1px solid rgba(65,86,101,.32);
-  border-radius: 8px;
-  background: rgba(255,255,255,.01);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 1%, transparent);
 }
 
 .metric span {
-  color: #748792;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: .06em;
 }
 
 .metric strong {
-  color: #dce6eb;
+  color: var(--slate-text);
   font-size: 19px;
   font-weight: 600;
 }
@@ -165,16 +163,14 @@
 .chartCard {
   min-width: 0;
   padding: 13px 13px 10px;
-  border: 1px solid rgba(65,86,101,.32);
-  border-radius: 9px;
-  background: rgba(4,10,15,.24);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-bg) 24%, transparent);
 }
 
 .scoreCard {
   grid-area: score;
-  background:
-    radial-gradient(circle at 50% 24%, rgba(48,208,248,.055), transparent 34%),
-    rgba(4,10,15,.24);
+  background: var(--slate-surface);
 }
 
 .chartCard:nth-child(2) {
@@ -199,14 +195,14 @@
 }
 
 .chartHeader span {
-  color: #8a99a3;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: .06em;
 }
 
 .chartHeader small {
-  color: #697c88;
+  color: var(--slate-muted);
   font-size: 13px;
 }
 
@@ -244,12 +240,12 @@
   stroke-width: 9;
 }
 
-.scoreTrack { stroke: rgba(93,116,132,.18); }
+.scoreTrack { stroke: color-mix(in srgb, var(--slate-muted) 18%, transparent); }
 
 .scoreProgress {
-  stroke: #30d0f8;
+  stroke: var(--slate-accent);
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(48,208,248,.28));
+  filter: none;
 }
 
 .scoreValue {
@@ -261,7 +257,7 @@
 }
 
 .scoreValue strong {
-  color: #eef7fa;
+  color: var(--slate-text);
   font-size: 32px;
   line-height: 1;
   font-weight: 600;
@@ -269,7 +265,7 @@
 
 .scoreValue span {
   margin-top: 4px;
-  color: #718591;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: .05em;
@@ -290,18 +286,18 @@
 
 .scoreStatus strong {
   padding: 3px 6px;
-  border: 1px solid rgba(48,208,248,.25);
-  border-radius: 999px;
-  color: #a8eafb;
-  background: rgba(48,208,248,.055);
-  font-size: 9.5px;
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  border-radius: var(--slate-radius);
+  color: var(--slate-accent);
+  background: color-mix(in srgb, var(--slate-accent) 5.5%, transparent);
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .06em;
 }
 
 .scoreStatus span,
 .scoreMeta small {
-  color: #70838e;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 
@@ -327,29 +323,29 @@
 
 .scoreRow span,
 .scoreRow strong {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
 }
 
 .scoreRow span {
-  color: #667985;
+  color: var(--slate-muted);
   letter-spacing: .045em;
 }
 
-.scoreRow strong { color: #a9bac4; }
+.scoreRow strong { color: var(--slate-muted); }
 
 .scoreBar {
   height: 3px;
   overflow: hidden;
-  border-radius: 999px;
-  background: rgba(98,119,133,.15);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 15%, transparent);
 }
 
 .scoreBar > span {
   height: 100%;
   display: block;
   border-radius: inherit;
-  background: linear-gradient(90deg, rgba(48,208,248,.62), rgba(160,112,232,.72));
+  background: var(--slate-surface);
 }
 
 .chartWrap {
@@ -365,12 +361,12 @@
 }
 
 .gridLine {
-  stroke: rgba(116,139,154,.11);
+  stroke: color-mix(in srgb, var(--slate-muted) 11%, transparent);
   stroke-width: 1;
 }
 
 .zeroLine {
-  stroke: rgba(145,163,174,.28);
+  stroke: color-mix(in srgb, var(--slate-muted) 28%, transparent);
   stroke-width: 1;
   stroke-dasharray: 4 5;
 }
@@ -380,7 +376,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: #60737f;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 
@@ -395,14 +391,14 @@
   min-height: 220px;
   display: grid;
   place-items: center;
-  color: #6f818c;
+  color: var(--slate-muted);
   font-size: 14px;
   text-align: center;
 }
 
-.positive { color: #45dbad !important; }
-.negative { color: #ff737f !important; }
-.neutral { color: #dce6eb !important; }
+.positive { color: var(--slate-positive) !important; }
+.negative { color: var(--slate-negative) !important; }
+.neutral { color: var(--slate-text) !important; }
 
 @media (max-width: 1180px) {
   .charts {

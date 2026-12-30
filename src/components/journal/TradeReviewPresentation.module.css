@@ -13,7 +13,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-radius: 7px;
+  border-radius: var(--slate-radius);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -23,31 +23,31 @@
 }
 
 .enterButton {
-  border: 1px solid rgba(160,112,232,.42);
-  color: #cbb4f0;
-  background: rgba(160,112,232,.07);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  color: var(--slate-secondary);
+  background: color-mix(in srgb, var(--slate-secondary) 7%, transparent);
 }
 
 .enterButton:hover {
-  border-color: rgba(160,112,232,.68);
-  color: #eadfff;
-  background: rgba(160,112,232,.12);
+  border-color: color-mix(in srgb, var(--slate-secondary) 68%, transparent);
+  color: var(--slate-text);
+  background: color-mix(in srgb, var(--slate-secondary) 12%, transparent);
 }
 
 .exitButton {
-  border: 1px solid rgba(48,208,248,.44);
-  color: #7be3fb;
-  background: rgba(48,208,248,.075);
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  color: var(--slate-accent);
+  background: color-mix(in srgb, var(--slate-accent) 7.5%, transparent);
 }
 
 .exitButton:hover {
-  border-color: rgba(48,208,248,.7);
-  color: #d9f8ff;
-  background: rgba(48,208,248,.12);
+  border-color: color-mix(in srgb, var(--slate-accent) 70%, transparent);
+  color: var(--slate-text);
+  background: color-mix(in srgb, var(--slate-accent) 12%, transparent);
 }
 
 .modeHint {
-  color: #667a87;
+  color: var(--slate-muted);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: .06em;
@@ -64,9 +64,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 85% 0%, rgba(160,112,232,.045), transparent 32%),
-    linear-gradient(180deg, #071017, #040a0f 72%);
+  background: var(--slate-bg);
 }
 
 .presentationPage :global(*) {

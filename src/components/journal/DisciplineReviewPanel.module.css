@@ -1,12 +1,10 @@
 .panel {
   --review-row-height: 82px;
   margin: 0;
-  border: 1px solid rgba(84, 145, 184, 0.22);
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at top right, rgba(94, 72, 176, 0.14), transparent 34%),
-    linear-gradient(180deg, rgba(11, 25, 39, 0.98), rgba(8, 19, 31, 0.98));
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -16,7 +14,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 20px 22px;
-  border-bottom: 1px solid rgba(96, 156, 193, 0.16);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
 }
 
 .header > div:first-child {
@@ -26,21 +24,21 @@
 }
 
 .eyebrow {
-  color: #43d4f2;
+  color: var(--slate-accent);
   font-size: calc(0.72rem + 2px);
   font-weight: 500;
-  letter-spacing: 0.13em;
+  letter-spacing: .025em;
 }
 
 .header strong {
-  color: #f2f7fb;
+  color: var(--slate-text);
   font-size: calc(1.02rem + 2px);
   letter-spacing: 0.01em;
 }
 
 .header small,
 .tradeInfo small {
-  color: #8197aa;
+  color: var(--slate-muted);
   line-height: 1.45;
 }
 
@@ -52,17 +50,17 @@
 }
 
 .headerActions span {
-  color: #9bb0c0;
+  color: var(--slate-muted);
   font-size: calc(0.77rem + 2px);
   font-weight: 700;
 }
 
 .headerActions button,
 .saveButton {
-  border: 1px solid rgba(68, 211, 242, 0.3);
-  border-radius: 10px;
-  background: rgba(35, 145, 180, 0.12);
-  color: #6edcf5;
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-accent) 12%, transparent);
+  color: var(--slate-accent);
   font: inherit;
   font-size: calc(0.72rem + 2px);
   font-weight: 500;
@@ -77,8 +75,8 @@
 
 .headerActions button:hover:not(:disabled),
 .saveButton:hover:not(:disabled) {
-  border-color: rgba(68, 211, 242, 0.58);
-  background: rgba(35, 145, 180, 0.2);
+  border-color: color-mix(in srgb, var(--slate-accent) 58%, transparent);
+  background: color-mix(in srgb, var(--slate-accent) 20%, transparent);
   transform: translateY(-1px);
 }
 
@@ -95,7 +93,7 @@
   overscroll-behavior-y: auto;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgba(94, 170, 204, 0.42) rgba(7, 18, 29, 0.65);
+  scrollbar-color: var(--slate-control-line) var(--slate-control-line);
 }
 
 .list::-webkit-scrollbar {
@@ -103,13 +101,13 @@
 }
 
 .list::-webkit-scrollbar-track {
-  background: rgba(7, 18, 29, 0.65);
+  background: color-mix(in srgb, var(--slate-surface) 65%, transparent);
 }
 
 .list::-webkit-scrollbar-thumb {
-  border: 2px solid rgba(7, 18, 29, 0.65);
+  border: 2px solid var(--slate-line);
   border-radius: 999px;
-  background: rgba(94, 170, 204, 0.42);
+  background: color-mix(in srgb, var(--slate-accent) 42%, transparent);
 }
 
 .row {
@@ -119,7 +117,7 @@
   gap: 14px;
   min-height: var(--review-row-height);
   padding: 15px 22px;
-  border-bottom: 1px solid rgba(96, 156, 193, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
 }
 
 .row:last-child {
@@ -140,7 +138,7 @@
 }
 
 .tradeTitle strong {
-  color: #eaf3f8;
+  color: var(--slate-text);
   font-size: calc(0.9rem + 2px);
 }
 
@@ -150,34 +148,34 @@
   align-items: center;
   min-height: 22px;
   padding: 3px 7px;
-  border-radius: 999px;
+  border-radius: var(--slate-radius);
   font-size: calc(0.62rem + 2px);
   font-weight: 500;
-  letter-spacing: 0.07em;
+  letter-spacing: .025em;
 }
 
 .planned {
-  border: 1px solid rgba(164, 117, 235, 0.3);
-  background: rgba(128, 82, 196, 0.14);
-  color: #c6a7f3;
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-secondary) 14%, transparent);
+  color: var(--slate-secondary);
 }
 
 .reviewStatus {
-  border: 1px solid rgba(126, 147, 162, 0.22);
-  background: rgba(126, 147, 162, 0.08);
-  color: #8799a7;
+  border: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 8%, transparent);
+  color: var(--slate-muted);
 }
 
 .reviewed {
-  border-color: rgba(68, 211, 161, 0.28);
-  background: rgba(68, 211, 161, 0.1);
-  color: #69ddb0;
+  border-color: color-mix(in srgb, var(--slate-positive) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-positive) 10%, transparent);
+  color: var(--slate-positive);
 }
 
 .partial {
-  border-color: rgba(226, 180, 74, 0.28);
-  background: rgba(226, 180, 74, 0.09);
-  color: #dfbf6b;
+  border-color: color-mix(in srgb, var(--slate-warning) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-warning) 9%, transparent);
+  color: var(--slate-warning);
 }
 
 .row label {
@@ -186,19 +184,19 @@
 }
 
 .row label > span {
-  color: #8298aa;
+  color: var(--slate-muted);
   font-size: calc(0.67rem + 2px);
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: .025em;
 }
 
 .row select {
   width: 100%;
   min-height: 38px;
-  border: 1px solid rgba(107, 151, 179, 0.24);
-  border-radius: 10px;
-  background: #0b1a28;
-  color: #d8e5ed;
+  border: 1px solid var(--slate-control-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-raised);
+  color: var(--slate-text);
   padding: 0 10px;
   font: inherit;
   font-size: calc(0.82rem + 2px);
@@ -206,8 +204,8 @@
 }
 
 .row select:focus {
-  border-color: rgba(68, 211, 242, 0.55);
-  box-shadow: 0 0 0 3px rgba(68, 211, 242, 0.08);
+  border-color: color-mix(in srgb, var(--slate-accent) 55%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--slate-accent) 35%, transparent);
 }
 
 .saveButton {
@@ -220,25 +218,25 @@
 .success {
   margin: 14px 22px 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--slate-radius);
   font-size: calc(0.8rem + 2px);
 }
 
 .error {
-  border: 1px solid rgba(241, 104, 122, 0.24);
-  background: rgba(241, 104, 122, 0.08);
-  color: #f08a99;
+  border: 1px solid color-mix(in srgb, var(--slate-negative) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-negative) 8%, transparent);
+  color: var(--slate-negative);
 }
 
 .success {
-  border: 1px solid rgba(68, 211, 161, 0.22);
-  background: rgba(68, 211, 161, 0.08);
-  color: #73dcb4;
+  border: 1px solid color-mix(in srgb, var(--slate-positive) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-positive) 8%, transparent);
+  color: var(--slate-positive);
 }
 
 .empty {
   padding: 22px;
-  color: #8298aa;
+  color: var(--slate-muted);
   font-size: calc(0.84rem + 2px);
 }
 

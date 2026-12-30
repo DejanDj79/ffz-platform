@@ -12,10 +12,10 @@
 .panel,
 .briefCard,
 .experimentNote {
-  border: 1px solid rgba(62, 82, 98, .58);
-  border-radius: 11px;
-  background: linear-gradient(180deg, rgba(13, 24, 34, .94), rgba(8, 16, 23, .96));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .018);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
+  box-shadow: none;
 }
 
 .filters {
@@ -43,15 +43,15 @@
 .metricCard > span,
 .experimentNote > span,
 .setupChip span {
-  color: #71838f;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: .09em;
+  letter-spacing: .025em;
 }
 
 .periodContext > strong {
   overflow: hidden;
-  color: #e7eff3;
+  color: var(--slate-text);
   font-size: 12px;
   font-weight: 500;
   text-overflow: ellipsis;
@@ -60,7 +60,7 @@
 
 .periodContext > small,
 .weekLock > small {
-  color: #687a86;
+  color: var(--slate-muted);
   font-size: 11px;
   line-height: 1.35;
 }
@@ -69,17 +69,17 @@
   grid-column: 2 / 5;
   min-height: 42px;
   padding: 7px 11px;
-  border: 1px solid rgba(160, 112, 232, .25);
-  border-radius: 8px;
-  background: rgba(160, 112, 232, .04);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-secondary) 4%, transparent);
 }
 
 .weekLock > span {
-  color: #9b82c7;
+  color: var(--slate-secondary);
 }
 
 .weekLock > strong {
-  color: #d9cbf1;
+  color: var(--slate-text);
   font-size: 13px;
   font-weight: 650;
 }
@@ -94,12 +94,12 @@
 .filters select {
   width: 100%;
   height: 38px;
-  border: 1px solid #34434f;
-  border-radius: 7px;
+  border: 1px solid var(--slate-control-line);
+  border-radius: var(--slate-radius);
   outline: none;
   padding: 0 10px;
-  color: #eff4f8;
-  background: linear-gradient(180deg, #101b24, #0b141c);
+  color: var(--slate-text);
+  background: var(--slate-raised);
   font: inherit;
   font-size: 12.5px;
   color-scheme: dark;
@@ -107,24 +107,24 @@
 
 .filters select option,
 .filters select optgroup {
-  color: #eff4f8;
-  background: #0b141c;
+  color: var(--slate-text);
+  background: var(--slate-raised);
 }
 
 .filters input:focus,
 .filters select:focus {
-  border-color: #30d0f8;
-  box-shadow: 0 0 0 2px rgba(48,208,248,.07);
+  border-color: var(--slate-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--slate-accent) 35%, transparent);
 }
 
 .filters button,
 .copyButton {
   height: 38px;
-  border: 1px solid rgba(48,208,248,.65);
-  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 65%, transparent);
+  border-radius: var(--slate-radius);
   cursor: pointer;
-  color: #031018;
-  background: linear-gradient(180deg, #45dafc, #29bce9);
+  color: var(--slate-accent-ink);
+  background: var(--slate-accent);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -152,24 +152,24 @@
 }
 
 .metricCard > span {
-  color: #7b8d99;
+  color: var(--slate-muted);
 }
 
 .metricCard strong {
-  color: #eef4f7;
+  color: var(--slate-text);
   font-size: calc(clamp(21px, 1.8vw, 28px) + 1px);
   line-height: 1.05;
   letter-spacing: -.02em;
 }
 
 .metricCard small {
-  color: #71828e;
+  color: var(--slate-muted);
   font-size: 11px;
   line-height: 1.4;
 }
 
-.positive { color: #58d6a0 !important; }
-.negative { color: #ff7f91 !important; }
+.positive { color: var(--slate-positive) !important; }
+.negative { color: var(--slate-negative) !important; }
 
 .creatorGrid {
   display: grid;
@@ -191,7 +191,7 @@
   justify-content: space-between;
   gap: 14px;
   padding-bottom: 11px;
-  border-bottom: 1px solid rgba(62,82,98,.4);
+  border-bottom: 1px solid var(--slate-line);
 }
 
 .panelHeader > div:first-child {
@@ -201,19 +201,19 @@
 }
 
 .panelHeader > div > span {
-  color: #738792;
+  color: var(--slate-muted);
 }
 
 .panelHeader h2 {
   margin: 0;
-  color: #edf3f7;
+  color: var(--slate-text);
   font-size: 12px;
   font-weight: 500;
 }
 
 .panelHeader > small {
   flex: 0 0 auto;
-  color: #71828e;
+  color: var(--slate-muted);
   font-size: 13.8px;
 }
 
@@ -223,20 +223,20 @@
   padding: 6px 9px;
   display: grid;
   gap: 2px;
-  border: 1px solid rgba(160,112,232,.28);
-  border-radius: 7px;
-  background: rgba(160,112,232,.045);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-secondary) 4.5%, transparent);
   text-align: right;
 }
 
 .setupChip span {
-  color: #9b82c7;
+  color: var(--slate-secondary);
   font-size: 12px;
 }
 
 .setupChip strong {
   overflow: hidden;
-  color: #d9cbef;
+  color: var(--slate-text);
   font-size: 12.5px;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -254,10 +254,10 @@
 .talkingPoints li {
   position: relative;
   padding: 9px 10px 9px 21px;
-  border: 1px solid rgba(63, 84, 99, .23);
-  border-radius: 7px;
-  color: #bac7ce;
-  background: rgba(255,255,255,.01);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-text);
+  background: color-mix(in srgb, var(--slate-text) 1%, transparent);
   font-size: 13px;
   line-height: 1.48;
 }
@@ -270,8 +270,8 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #a070e8;
-  box-shadow: 0 0 8px rgba(160,112,232,.35);
+  background: var(--slate-secondary);
+  box-shadow: none;
 }
 
 .copyButton {
@@ -290,11 +290,11 @@
   margin: 12px 0 0;
   padding: 13px;
   overflow: auto;
-  border: 1px solid rgba(62,82,98,.45);
-  border-radius: 8px;
-  color: #b8c5cd;
-  background: #071018;
-  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-text);
+  background: var(--slate-surface);
+  font-family: var(--slate-font);
   font-size: 12px;
   line-height: 1.58;
   white-space: pre-wrap;
@@ -303,7 +303,7 @@
 }
 
 .briefCard:hover pre {
-  scrollbar-color: #50616d transparent;
+  scrollbar-color: var(--slate-control-line) transparent;
 }
 
 .briefCard pre::-webkit-scrollbar {
@@ -321,7 +321,7 @@
 }
 
 .briefCard:hover pre::-webkit-scrollbar-thumb {
-  background: #50616d;
+  background: var(--slate-raised);
 }
 
 .challengeCard {
@@ -338,20 +338,20 @@
   display: grid;
   align-content: center;
   gap: 4px;
-  background: rgba(10, 19, 28, .46);
+  background: color-mix(in srgb, var(--slate-surface) 46%, transparent);
 }
 
 .challengeCard > div + div {
-  border-left: 1px solid rgba(62,82,98,.4);
+  border-left: 1px solid var(--slate-line);
 }
 
 .challengeCard span {
-  color: #71838f;
+  color: var(--slate-muted);
 }
 
 .challengeCard strong {
   overflow: hidden;
-  color: #e5edf1;
+  color: var(--slate-text);
   font-size: 16px;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -359,7 +359,7 @@
 }
 
 .challengeCard small {
-  color: #71828e;
+  color: var(--slate-muted);
   font-size: 14px;
 }
 
@@ -377,7 +377,7 @@
 }
 
 .tradeOrderPanel:hover .tradeScroll {
-  scrollbar-color: #50616d transparent;
+  scrollbar-color: var(--slate-control-line) transparent;
 }
 
 .tradeScroll::-webkit-scrollbar {
@@ -394,11 +394,11 @@
 }
 
 .tradeOrderPanel:hover .tradeScroll::-webkit-scrollbar-thumb {
-  background: #50616d;
+  background: var(--slate-raised);
 }
 
 .tradeOrderPanel:hover .tradeScroll::-webkit-scrollbar-thumb:hover {
-  background: #677b88;
+  background: var(--slate-raised);
 }
 
 .featuredTrades {
@@ -413,16 +413,16 @@
   grid-template-columns: 38px minmax(0, 1fr) 76px 105px;
   align-items: center;
   gap: 10px;
-  border: 1px solid rgba(65,86,102,.4);
-  border-radius: 7px;
-  background: rgba(8,16,23,.5);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-surface) 50%, transparent);
 }
 
 .tradeIndex {
-  color: #8e76bb;
+  color: var(--slate-muted);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
 }
 
 .tradeMain {
@@ -432,34 +432,34 @@
 }
 
 .tradeMain strong {
-  color: #dce5ea;
+  color: var(--slate-text);
   font-size: 14px;
   font-weight: 650;
 }
 
 .tradeMain small {
   overflow: hidden;
-  color: #71828e;
+  color: var(--slate-muted);
   font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tradeR {
-  color: #91a1aa;
+  color: var(--slate-muted);
   font-size: 12.5px;
   text-align: right;
 }
 
 .tradeRow b {
-  color: #eaf0f4;
+  color: var(--slate-text);
   font-size: 14px;
   text-align: right;
 }
 
 .empty {
   margin: 14px 0 2px;
-  color: #71808b;
+  color: var(--slate-muted);
   font-size: 13px;
 }
 
@@ -470,8 +470,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border-color: rgba(160,112,232,.3);
-  background: rgba(160,112,232,.035);
+  border-color: color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-secondary) 3.5%, transparent);
 }
 
 .experimentNote > div {
@@ -481,20 +481,20 @@
 }
 
 .experimentNote strong {
-  color: #d3c3ef;
+  color: var(--slate-text);
   font-size: 13px;
 }
 
 .experimentNote p {
   margin: 0;
-  color: #82778f;
+  color: var(--slate-muted);
   font-size: 12px;
   line-height: 1.45;
 }
 
 .experimentNote > span {
   flex: 0 0 auto;
-  color: #9b82c7;
+  color: var(--slate-secondary);
   font-size: 13px;
 }
 
@@ -534,7 +534,7 @@
 
   .challengeCard > div + div {
     border-left: 0;
-    border-top: 1px solid rgba(62,82,98,.4);
+    border-top: 1px solid var(--slate-line);
   }
 }
 

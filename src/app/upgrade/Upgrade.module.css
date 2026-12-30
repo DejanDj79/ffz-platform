@@ -9,10 +9,10 @@
 .card,
 .footerCard,
 .activationBanner {
-  border: 1px solid rgba(62,82,98,.68);
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(13,24,34,.96), rgba(8,16,23,.96));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.018);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
+  box-shadow: none;
 }
 
 .activationBanner {
@@ -21,28 +21,26 @@
   align-items: center;
   gap: 14px;
   padding: 15px 17px;
-  border-color: rgba(48,208,248,.42);
-  background:
-    radial-gradient(circle at 5% 50%, rgba(48,208,248,.1), transparent 22rem),
-    linear-gradient(180deg, rgba(11,25,34,.97), rgba(8,17,24,.97));
+  border-color: color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  background: var(--slate-surface);
 }
 
 .activationReady {
-  border-color: rgba(49,215,161,.45);
+  border-color: color-mix(in srgb, var(--slate-positive) 48%, transparent);
 }
 
 .activationPulse {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #30d0f8;
-  box-shadow: 0 0 12px rgba(48,208,248,.38);
+  background: var(--slate-accent);
+  box-shadow: none;
   animation: activationPulse 1.2s ease-in-out infinite alternate;
 }
 
 .activationReady .activationPulse {
-  background: #31d7a1;
-  box-shadow: 0 0 12px rgba(49,215,161,.34);
+  background: var(--slate-positive);
+  box-shadow: none;
   animation: none;
 }
 
@@ -52,19 +50,19 @@
 }
 
 .activationBanner span {
-  color: #6d8797;
+  color: var(--slate-muted);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .13em;
+  letter-spacing: .025em;
 }
 
 .activationBanner strong {
-  color: #e7f5fb;
+  color: var(--slate-text);
   font-size: 15px;
 }
 
 .activationBanner small {
-  color: #7f909c;
+  color: var(--slate-muted);
   font-size: 12.5px;
   line-height: 1.45;
 }
@@ -72,11 +70,11 @@
 .activationBanner button {
   min-height: 38px;
   padding: 8px 12px;
-  border: 1px solid rgba(48,208,248,.46);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  border-radius: var(--slate-radius);
   cursor: pointer;
-  color: #c8f3ff;
-  background: rgba(48,208,248,.06);
+  color: var(--slate-accent);
+  background: color-mix(in srgb, var(--slate-accent) 6%, transparent);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -92,10 +90,7 @@
   position: relative;
   overflow: hidden;
   padding: 30px;
-  background:
-    radial-gradient(circle at 88% 15%, rgba(160,112,232,.14), transparent 26rem),
-    radial-gradient(circle at 15% 20%, rgba(48,208,248,.08), transparent 24rem),
-    linear-gradient(180deg, rgba(13,24,34,.97), rgba(8,16,23,.97));
+  background: var(--slate-surface);
 }
 
 .hero::after {
@@ -105,20 +100,20 @@
   right: 0;
   bottom: 0;
   height: 5px;
-  background: linear-gradient(90deg, #30d0f8, #a070e8);
+  background: transparent;
 }
 
 .eyebrow {
-  color: #30d0f8;
+  color: var(--slate-accent);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .13em;
+  letter-spacing: .025em;
 }
 
 .hero h1 {
   max-width: 900px;
   margin: 9px 0 0;
-  color: #f4f7f9;
+  color: var(--slate-text);
   font-size: calc(clamp(28px, 3vw, 44px) + 2px);
   line-height: 1.12;
 }
@@ -126,7 +121,7 @@
 .hero p {
   max-width: 930px;
   margin: 15px 0 0;
-  color: #96a3ae;
+  color: var(--slate-muted);
   font-size: 16px;
   line-height: 1.75;
 }
@@ -146,36 +141,36 @@
   gap: 10px;
   min-height: 38px;
   padding: 9px 12px;
-  border: 1px solid rgba(48,208,248,.34);
-  border-radius: 8px;
-  color: #99a8b4;
-  background: rgba(48,208,248,.045);
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  border-radius: var(--slate-radius);
+  color: var(--slate-muted);
+  background: color-mix(in srgb, var(--slate-accent) 4.5%, transparent);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
 }
 
 .current strong {
-  color: #30d0f8;
+  color: var(--slate-accent);
   font-size: 14px;
 }
 
 .contextChip {
-  border-color: rgba(160,112,232,.34);
-  color: #8f9ca7;
-  background: rgba(160,112,232,.055);
+  border-color: color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  color: var(--slate-muted);
+  background: color-mix(in srgb, var(--slate-secondary) 5.5%, transparent);
   letter-spacing: .06em;
 }
 
 .contextChip strong {
-  color: #d9c7ff;
+  color: var(--slate-secondary);
   font-size: 13px;
 }
 
 .contextChip span {
   padding-left: 10px;
-  border-left: 1px solid rgba(160,112,232,.28);
-  color: #71818d;
+  border-left: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  color: var(--slate-muted);
   font-size: 14px;
   letter-spacing: 0;
 }
@@ -195,24 +190,15 @@
 }
 
 .proCard {
-  border-color: rgba(160,112,232,.72);
-  background:
-    radial-gradient(circle at 90% 10%, rgba(160,112,232,.15), transparent 20rem),
-    linear-gradient(180deg, rgba(15,23,36,.98), rgba(9,15,24,.98));
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.02),
-    0 0 0 1px rgba(160,112,232,.07);
+  border-color: color-mix(in srgb, var(--slate-secondary) 72%, transparent);
+  background: var(--slate-surface);
+  box-shadow: none;
 }
 
 .founderCard {
-  border-color: rgba(48,208,248,.68);
-  background:
-    radial-gradient(circle at 85% 8%, rgba(48,208,248,.12), transparent 18rem),
-    radial-gradient(circle at 10% 92%, rgba(160,112,232,.08), transparent 18rem),
-    linear-gradient(180deg, rgba(11,24,32,.98), rgba(8,15,23,.98));
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.025),
-    0 0 0 1px rgba(48,208,248,.06);
+  border-color: color-mix(in srgb, var(--slate-accent) 68%, transparent);
+  background: var(--slate-surface);
+  box-shadow: none;
 }
 
 .recommendedBadge,
@@ -221,22 +207,22 @@
   top: 16px;
   right: 16px;
   padding: 5px 9px;
-  border-radius: 999px;
+  border-radius: var(--slate-radius);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
 }
 
 .recommendedBadge {
-  border: 1px solid rgba(160,112,232,.6);
-  color: #dfceff;
-  background: rgba(160,112,232,.13);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 60%, transparent);
+  color: var(--slate-secondary);
+  background: color-mix(in srgb, var(--slate-secondary) 13%, transparent);
 }
 
 .founderBadge {
-  border: 1px solid rgba(48,208,248,.5);
-  color: #bcefff;
-  background: rgba(48,208,248,.09);
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 50%, transparent);
+  color: var(--slate-accent);
+  background: color-mix(in srgb, var(--slate-accent) 9%, transparent);
 }
 
 .cardHeader {
@@ -244,27 +230,27 @@
   gap: 7px;
   min-height: 214px;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgba(62,82,98,.46);
+  border-bottom: 1px solid var(--slate-line);
 }
 
 .planKicker {
-  color: #8d9aa6;
+  color: var(--slate-muted);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .13em;
+  letter-spacing: .025em;
 }
 
 .proCard .planKicker {
-  color: #aa91cf;
+  color: var(--slate-secondary);
 }
 
 .founderCard .planKicker {
-  color: #7fc9dc;
+  color: var(--slate-accent);
 }
 
 .cardHeader h2 {
   margin: 0;
-  color: #f4f7f9;
+  color: var(--slate-text);
   font-size: calc(clamp(34px, 3vw, 42px) + 2px);
   line-height: 1;
   font-weight: 500;
@@ -272,20 +258,20 @@
 }
 
 .proCard .cardHeader h2 {
-  color: #dfceff;
+  color: var(--slate-secondary);
 }
 
 .founderCard .cardHeader h2 {
-  color: #bcefff;
+  color: var(--slate-accent);
   font-size: calc(clamp(31px, 2.7vw, 39px) + 2px);
 }
 
 .founderName {
   margin-top: -2px;
-  color: #8da5af;
+  color: var(--slate-muted);
   font-size: 15px;
   font-weight: 500;
-  letter-spacing: .2em;
+  letter-spacing: .025em;
 }
 
 .priceRow {
@@ -296,25 +282,25 @@
 }
 
 .priceRow strong {
-  color: #dce5eb;
+  color: var(--slate-text);
   font-size: 24px;
   font-weight: 650;
   letter-spacing: -.02em;
 }
 
 .priceRow small {
-  color: #758590;
+  color: var(--slate-muted);
   font-size: 13px;
   font-weight: 600;
 }
 
 .founderCard .priceRow strong {
-  color: #e5faff;
+  color: var(--slate-text);
 }
 
 .cardHeader p {
   margin: 3px 0 0;
-  color: #7f8e99;
+  color: var(--slate-muted);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -328,7 +314,7 @@
 }
 
 .features li {
-  color: #d0d9df;
+  color: var(--slate-text);
   font-size: 15px;
   line-height: 1.45;
 }
@@ -337,16 +323,16 @@
   content: "✓";
   display: inline-block;
   width: 21px;
-  color: #30d0f8;
+  color: var(--slate-accent);
   font-weight: 500;
 }
 
 .proCard .features li::before {
-  color: #a070e8;
+  color: var(--slate-secondary);
 }
 
 .founderCard .features li::before {
-  color: #30d0f8;
+  color: var(--slate-accent);
 }
 
 .planState,
@@ -357,10 +343,10 @@
   justify-content: center;
   margin-top: auto;
   padding: 11px 13px;
-  border: 1px solid rgba(74,95,111,.6);
-  border-radius: 8px;
-  color: #a4b0b9;
-  background: #09121a;
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-muted);
+  background: var(--slate-surface);
   text-align: center;
   font-size: 14px;
   line-height: 1.5;
@@ -369,23 +355,23 @@
 .planState.active {
   flex-wrap: wrap;
   gap: 8px 12px;
-  border-color: rgba(160,112,232,.58);
-  color: #dfceff;
-  background: rgba(160,112,232,.08);
+  border-color: color-mix(in srgb, var(--slate-secondary) 58%, transparent);
+  color: var(--slate-secondary);
+  background: color-mix(in srgb, var(--slate-secondary) 8%, transparent);
   font-weight: 500;
   letter-spacing: .06em;
 }
 
 .planState.active small {
-  color: #9d8eae;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .04em;
 }
 
 .billingNote {
-  border-color: rgba(160,112,232,.4);
-  color: #c2b5d1;
+  border-color: color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  color: var(--slate-text);
 }
 
 .proChoice {
@@ -399,17 +385,17 @@
   grid-template-columns: 1fr 1fr;
   gap: 5px;
   padding: 4px;
-  border: 1px solid rgba(82,101,117,.5);
-  border-radius: 9px;
-  background: rgba(6,13,20,.72);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-surface) 72%, transparent);
 }
 
 .billingToggle button {
   min-height: 39px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--slate-radius);
   cursor: pointer;
-  color: #758590;
+  color: var(--slate-muted);
   background: transparent;
   font: inherit;
   font-size: 14px;
@@ -420,15 +406,15 @@
 .billingToggle button span {
   display: block;
   margin-top: 1px;
-  color: #8c72b5;
-  font-size: 9.5px;
+  color: var(--slate-muted);
+  font-size: 11px;
   letter-spacing: .03em;
 }
 
 .billingToggle .billingToggleActive {
-  border-color: rgba(160,112,232,.48);
-  color: #e1d3ff;
-  background: rgba(160,112,232,.1);
+  border-color: color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  color: var(--slate-text);
+  background: color-mix(in srgb, var(--slate-secondary) 10%, transparent);
 }
 
 .selectedPrice {
@@ -437,9 +423,9 @@
   justify-content: space-between;
   gap: 14px;
   padding: 10px 12px;
-  border: 1px solid rgba(84,102,117,.38);
-  border-radius: 8px;
-  background: rgba(8,16,23,.64);
+  border: 1px solid var(--slate-control-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-surface) 64%, transparent);
 }
 
 .selectedPrice > div {
@@ -449,13 +435,13 @@
 }
 
 .selectedPrice strong {
-  color: #e7deff;
+  color: var(--slate-text);
   font-size: 19px;
 }
 
 .selectedPrice small,
 .selectedPrice > span {
-  color: #758590;
+  color: var(--slate-muted);
   font-size: 14px;
 }
 
@@ -471,10 +457,10 @@
 .manageArea button {
   min-height: 48px;
   padding: 11px 14px;
-  border: 1px solid rgba(72,94,111,.72);
-  border-radius: 9px;
-  color: #dce6ec;
-  background: #09121a;
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-text);
+  background: var(--slate-surface);
   cursor: pointer;
   font: inherit;
   font-size: 13px;
@@ -486,8 +472,8 @@
 .subscribeArea > button:hover:not(:disabled),
 .manageArea button:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: rgba(48,208,248,.58);
-  background: #0c1720;
+  border-color: color-mix(in srgb, var(--slate-accent) 58%, transparent);
+  background: var(--slate-raised);
 }
 
 .subscribeArea > button:disabled,
@@ -497,20 +483,20 @@
 }
 
 .subscribeArea > .annualButton {
-  border-color: rgba(160,112,232,.62);
-  color: #d9c7ff;
-  background: rgba(160,112,232,.08);
+  border-color: color-mix(in srgb, var(--slate-secondary) 62%, transparent);
+  color: var(--slate-secondary);
+  background: color-mix(in srgb, var(--slate-secondary) 8%, transparent);
 }
 
 .subscribeArea > .annualButton:hover:not(:disabled) {
-  border-color: rgba(160,112,232,.8);
-  background: rgba(160,112,232,.13);
+  border-color: color-mix(in srgb, var(--slate-secondary) 80%, transparent);
+  background: color-mix(in srgb, var(--slate-secondary) 13%, transparent);
 }
 
 .subscribeArea > .founderButton {
-  border-color: rgba(48,208,248,.52);
-  color: #bcefff;
-  background: rgba(48,208,248,.07);
+  border-color: color-mix(in srgb, var(--slate-accent) 52%, transparent);
+  color: var(--slate-accent);
+  background: color-mix(in srgb, var(--slate-accent) 7%, transparent);
 }
 
 .checkoutNote,
@@ -522,17 +508,17 @@
 }
 
 .checkoutNote {
-  color: #74848f;
+  color: var(--slate-muted);
 }
 
 .billingError {
-  color: #ff8b8b;
+  color: var(--slate-negative);
 }
 
 .manageArea button {
-  color: #d9c7ff;
-  border-color: rgba(160,112,232,.5);
-  background: rgba(160,112,232,.07);
+  color: var(--slate-secondary);
+  border-color: color-mix(in srgb, var(--slate-secondary) 50%, transparent);
+  background: color-mix(in srgb, var(--slate-secondary) 7%, transparent);
 }
 
 .footerCard {
@@ -549,30 +535,30 @@
 }
 
 .footerCard span {
-  color: #30d0f8;
+  color: var(--slate-accent);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: .12em;
+  letter-spacing: .025em;
 }
 
 .footerCard strong {
-  color: #dfe6eb;
+  color: var(--slate-text);
   font-size: 17px;
 }
 
 .footerCard p {
   margin: 0;
-  color: #84929e;
+  color: var(--slate-muted);
   font-size: 14px;
 }
 
 .footerCard a {
   flex: 0 0 auto;
   padding: 11px 14px;
-  border: 1px solid #354550;
-  border-radius: 8px;
-  color: #eef2f5;
-  background: #09121a;
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-text);
+  background: var(--slate-surface);
   text-decoration: none;
   text-align: center;
   font-size: 13px;
@@ -640,3 +626,10 @@
     gap: 3px;
   }
 }
+
+.hero h1 { font-weight: 500; }
+.hero::after { content: none; }
+.proCard { border-color: var(--slate-accent); }
+.founderCard { border-color: var(--slate-secondary); }
+.subscribeArea > .annualButton { background: var(--slate-accent); color: var(--slate-accent-ink); }
+.subscribeArea > .annualButton:hover:not(:disabled) { background: color-mix(in srgb, var(--slate-accent) 85%, white); }

@@ -11,24 +11,24 @@
   margin: 0 auto;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(68, 91, 109, .36);
-  border-radius: 12px;
-  color: #7f919d;
-  background: rgba(6, 13, 19, .72);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-muted);
+  background: color-mix(in srgb, var(--slate-surface) 72%, transparent);
   font-size: 15px;
 }
 
 .error,
 .inlineError {
-  color: #ff8a94;
+  color: var(--slate-negative);
 }
 
 .inlineError {
   margin: 0;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 115, 127, .25);
-  border-radius: 8px;
-  background: rgba(255, 115, 127, .045);
+  border: 1px solid color-mix(in srgb, var(--slate-negative) 48%, transparent);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-negative) 4.5%, transparent);
   font-size: 14px;
 }
 
@@ -39,11 +39,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border: 1px solid rgba(68, 91, 109, .4);
-  border-radius: 11px;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(160, 112, 232, .04), transparent 34%),
-    linear-gradient(180deg, rgba(13, 24, 33, .92), rgba(7, 14, 21, .96));
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
 }
 
 .weekToolbar > div:first-child {
@@ -57,21 +55,21 @@
 .panelHeader span,
 .highlight > span,
 .postLossMetrics span {
-  color: #72848f;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: .065em;
+  letter-spacing: .025em;
 }
 
 .weekToolbar > div:first-child > strong {
-  color: #edf5f8;
+  color: var(--slate-text);
   font-size: 22px;
   font-weight: 600;
 }
 
 .weekToolbar small,
 .panelHeader small {
-  color: #6d7f8a;
+  color: var(--slate-muted);
   font-size: 11px;
   line-height: 1.4;
 }
@@ -90,8 +88,8 @@
 .weekMeta b {
   flex: 0 0 auto;
   padding-left: 10px;
-  border-left: 1px solid rgba(78, 101, 117, .34);
-  color: #8fa3ae;
+  border-left: 1px solid var(--slate-line);
+  color: var(--slate-muted);
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .02em;
@@ -103,16 +101,16 @@
   display: grid;
   grid-template-columns: 38px 92px 38px;
   align-items: stretch;
-  border: 1px solid rgba(72, 94, 110, .42);
-  border-radius: 8px;
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
   overflow: hidden;
-  background: rgba(4, 10, 15, .36);
+  background: color-mix(in srgb, var(--slate-bg) 36%, transparent);
 }
 
 .weekNavigator button {
   border: 0;
   cursor: pointer;
-  color: #30d0f8;
+  color: var(--slate-accent);
   background: transparent;
   font: inherit;
   transition: background .15s ease, color .15s ease;
@@ -125,13 +123,13 @@
 }
 
 .weekNavigator button:hover:not(:disabled) {
-  background: rgba(48, 208, 248, .055);
+  background: color-mix(in srgb, var(--slate-accent) 5.5%, transparent);
 }
 
 .weekNavigator .thisWeek {
-  border-left: 1px solid rgba(72, 94, 110, .32);
-  border-right: 1px solid rgba(72, 94, 110, .32);
-  color: #9fb0ba;
+  border-left: 1px solid var(--slate-line);
+  border-right: 1px solid var(--slate-line);
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: .05em;
@@ -139,7 +137,7 @@
 
 .weekNavigator .thisWeek:disabled {
   cursor: default;
-  color: #52636e;
+  color: var(--slate-muted);
 }
 
 .scorecard {
@@ -154,20 +152,20 @@
   display: grid;
   align-content: center;
   gap: 7px;
-  border: 1px solid rgba(65, 86, 101, .33);
-  border-radius: 9px;
-  background: rgba(7, 15, 22, .78);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
 }
 
 .metric strong {
-  color: #e6eef2;
+  color: var(--slate-text);
   font-size: 21px;
   line-height: 1;
   font-weight: 600;
 }
 
 .metric small {
-  color: #677984;
+  color: var(--slate-muted);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: .05em;
@@ -194,10 +192,9 @@
 .panel {
   min-width: 0;
   padding: 13px;
-  border: 1px solid rgba(65, 86, 101, .34);
-  border-radius: 10px;
-  background:
-    linear-gradient(180deg, rgba(11, 21, 29, .88), rgba(6, 13, 19, .92));
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
 }
 
 .panelHeader {
@@ -238,28 +235,28 @@
 }
 
 .gridLine {
-  stroke: rgba(116, 139, 154, .1);
+  stroke: color-mix(in srgb, var(--slate-muted) 10%, transparent);
   stroke-width: 1;
 }
 
 .zeroLine {
-  stroke: rgba(145, 163, 174, .28);
+  stroke: color-mix(in srgb, var(--slate-muted) 28%, transparent);
   stroke-width: 1;
   stroke-dasharray: 4 5;
 }
 
 .chartBarPositive {
-  fill: #45dbad;
+  fill: var(--slate-positive);
   opacity: .9;
 }
 
 .chartBarNegative {
-  fill: #ff737f;
+  fill: var(--slate-negative);
   opacity: .9;
 }
 
 .chartBarNeutral {
-  fill: #61737f;
+  fill: var(--slate-muted);
   opacity: .65;
 }
 
@@ -269,13 +266,13 @@
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
   text-align: center;
-  color: #5f727e;
+  color: var(--slate-muted);
   font-size: 12.5px;
   font-weight: 600;
 }
 
 .dayLabels .tradedDay {
-  color: #9aabb5;
+  color: var(--slate-muted);
 }
 
 .chartEmpty,
@@ -283,7 +280,7 @@
   min-height: 180px;
   display: grid;
   place-items: center;
-  color: #667985;
+  color: var(--slate-muted);
   font-size: 14px;
   text-align: center;
 }
@@ -300,9 +297,9 @@
   display: grid;
   align-content: center;
   gap: 7px;
-  border: 1px solid rgba(67, 88, 103, .28);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .012);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 1.2%, transparent);
 }
 
 .highlight strong {
@@ -315,7 +312,7 @@
 }
 
 .highlight small {
-  color: #71838e;
+  color: var(--slate-muted);
   font-size: 12.5px;
   line-height: 1.35;
 }
@@ -332,9 +329,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border: 1px solid rgba(67, 88, 103, .24);
-  border-radius: 7px;
-  background: rgba(255, 255, 255, .01);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 1%, transparent);
 }
 
 .breakdownRow > div {
@@ -348,14 +345,14 @@
 }
 
 .breakdownRow strong {
-  color: #cdd8de;
+  color: var(--slate-text);
   font-size: 14.5px;
   font-weight: 600;
 }
 
 .breakdownRow small,
 .breakdownRow span {
-  color: #6f828e;
+  color: var(--slate-muted);
   font-size: 12.5px;
 }
 
@@ -375,27 +372,25 @@
   display: grid;
   align-content: center;
   gap: 5px;
-  border: 1px solid rgba(67, 88, 103, .27);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .01);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 1%, transparent);
 }
 
 .postLossMetrics strong {
-  color: #dce6eb;
+  color: var(--slate-text);
   font-size: 19px;
   font-weight: 600;
 }
 
 .postLossMetrics small {
-  color: #667985;
+  color: var(--slate-muted);
   font-size: 12.5px;
   line-height: 1.35;
 }
 
 .findingsPanel {
-  background:
-    radial-gradient(circle at 100% 0%, rgba(160, 112, 232, .045), transparent 34%),
-    linear-gradient(180deg, rgba(11, 21, 29, .88), rgba(6, 13, 19, .92));
+  background: var(--slate-surface);
 }
 
 .findings {
@@ -410,53 +405,53 @@
   grid-template-columns: 7px 1fr;
   align-items: center;
   gap: 9px;
-  border: 1px solid rgba(67, 88, 103, .24);
-  border-radius: 7px;
-  background: rgba(255, 255, 255, .01);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 1%, transparent);
 }
 
 .finding i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #61737f;
+  background: var(--slate-raised);
 }
 
 .finding p {
   margin: 0;
-  color: #9cacb5;
+  color: var(--slate-muted);
   font-size: 14px;
   line-height: 1.5;
 }
 
 .finding.positive i {
-  background: #45dbad;
-  box-shadow: 0 0 7px rgba(69, 219, 173, .25);
+  background: var(--slate-positive);
+  box-shadow: none;
 }
 
 .finding.warning i {
-  background: #f0b75f;
-  box-shadow: 0 0 7px rgba(240, 183, 95, .22);
+  background: var(--slate-warning);
+  box-shadow: none;
 }
 
 .finding.warning p {
-  color: #c3ad89;
+  color: var(--slate-muted);
 }
 
 .warningText {
-  color: #f0b75f !important;
+  color: var(--slate-warning) !important;
 }
 
 .positive {
-  color: #45dbad !important;
+  color: var(--slate-positive) !important;
 }
 
 .negative {
-  color: #ff737f !important;
+  color: var(--slate-negative) !important;
 }
 
 .neutral {
-  color: #dce6eb !important;
+  color: var(--slate-text) !important;
 }
 
 @media (max-width: 1380px) {

@@ -1,9 +1,9 @@
 .panel {
   overflow: hidden;
-  border: 1px solid rgba(64, 86, 103, .62);
-  border-radius: 11px;
-  background: linear-gradient(180deg, rgba(10, 19, 28, .96), rgba(7, 14, 21, .96));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.018);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
+  box-shadow: none;
 }
 
 .header {
@@ -13,8 +13,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 10px 16px;
-  border-bottom: 1px solid rgba(57, 77, 92, .48);
-  background: rgba(255,255,255,.012);
+  border-bottom: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 1.2%, transparent);
 }
 
 .header > div {
@@ -25,22 +25,22 @@
 
 .header span,
 .historyTitle span {
-  color: #dfe8ed;
+  color: var(--slate-text);
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: .09em;
+  letter-spacing: .025em;
 }
 
 .header small,
 .historyTitle small {
-  color: #7f909b;
+  color: var(--slate-muted);
   font-size: 13px;
 }
 
 .readyBadge,
 .stageBadge {
   flex: 0 0 auto;
-  border-radius: 6px;
+  border-radius: var(--slate-radius);
   padding: 5px 9px;
   font-size: 12px;
   font-weight: 500;
@@ -48,15 +48,15 @@
 }
 
 .readyBadge {
-  color: #72e5bc;
-  border: 1px solid rgba(95, 224, 165, .34);
-  background: rgba(57, 185, 130, .08);
+  color: var(--slate-positive);
+  border: 1px solid color-mix(in srgb, var(--slate-positive) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-positive) 8%, transparent);
 }
 
 .stageBadge {
-  color: #b996f1;
-  border: 1px solid rgba(160, 112, 232, .34);
-  background: rgba(160, 112, 232, .07);
+  color: var(--slate-secondary);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-secondary) 7%, transparent);
 }
 
 .lifecycleFlow {
@@ -67,7 +67,7 @@
 }
 
 .lifecycleFlow i {
-  color: #51636f;
+  color: var(--slate-muted);
   font-style: normal;
 }
 
@@ -76,7 +76,7 @@
   flex: 1;
   min-width: 0;
   padding: 8px 6px;
-  border-radius: 7px;
+  border-radius: var(--slate-radius);
   text-align: center;
   font-size: 12.5px;
   font-weight: 500;
@@ -84,15 +84,15 @@
 }
 
 .step {
-  color: #657783;
-  border: 1px solid rgba(64, 86, 103, .34);
-  background: rgba(255,255,255,.01);
+  color: var(--slate-muted);
+  border: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 1%, transparent);
 }
 
 .stepActive {
-  color: #bff3ff;
-  border: 1px solid rgba(48, 208, 248, .3);
-  background: rgba(48, 208, 248, .06);
+  color: var(--slate-accent);
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-accent) 6%, transparent);
 }
 
 .lifecycleBody,
@@ -109,15 +109,15 @@
   display: grid;
   gap: 4px;
   padding: 12px;
-  border: 1px solid rgba(62, 82, 98, .52);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(13, 24, 34, .9), rgba(8, 16, 23, .9));
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
 }
 
 .lifecycleBody span,
 .fundedGrid span,
 .balanceSync span {
-  color: #8999a4;
+  color: var(--slate-muted);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: .06em;
@@ -126,24 +126,24 @@
 .lifecycleBody strong,
 .fundedGrid strong,
 .balanceSync strong {
-  color: #eef4f8;
+  color: var(--slate-text);
   font-size: 19px;
 }
 
 .lifecycleBody small,
 .fundedGrid small,
 .balanceSync small {
-  color: #7d8e99;
+  color: var(--slate-muted);
   font-size: 13px;
   line-height: 1.4;
 }
 
 .payoutCard {
-  border-color: rgba(48, 208, 248, .28) !important;
-  background: linear-gradient(135deg, rgba(48, 208, 248, .07), rgba(160, 112, 232, .05)) !important;
+  border-color: color-mix(in srgb, var(--slate-accent) 48%, transparent) !important;
+  background: color-mix(in srgb, var(--slate-accent) 7%, transparent) !important;
 }
 
-.payoutCard strong { color: #9eeeff; }
+.payoutCard strong { color: var(--slate-accent); }
 
 .gates {
   display: grid;
@@ -157,9 +157,9 @@
   align-items: center;
   gap: 9px;
   padding: 9px 11px;
-  border-radius: 8px;
-  background: rgba(255,255,255,.012);
-  border: 1px solid rgba(64, 86, 103, .34);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 1.2%, transparent);
+  border: 1px solid var(--slate-line);
 }
 
 .gate i {
@@ -173,24 +173,24 @@
 }
 
 .ok {
-  color: #72e5bc;
-  border: 1px solid rgba(95, 224, 165, .3);
-  background: rgba(57, 185, 130, .1);
+  color: var(--slate-positive);
+  border: 1px solid color-mix(in srgb, var(--slate-positive) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-positive) 10%, transparent);
 }
 
 .wait {
-  color: #b996f1;
-  border: 1px solid rgba(160, 112, 232, .28);
-  background: rgba(160, 112, 232, .07);
+  color: var(--slate-secondary);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-secondary) 7%, transparent);
 }
 
 .gate span {
-  color: #b8c5cd;
+  color: var(--slate-text);
   font-size: 13px;
 }
 
 .gate strong {
-  color: #eef4f8;
+  color: var(--slate-text);
   font-size: 13px;
   text-align: right;
 }
@@ -202,9 +202,9 @@
   gap: 14px;
   margin: 0 16px 14px;
   padding: 12px 14px;
-  border-radius: 8px;
-  border: 1px solid rgba(160, 112, 232, .24);
-  background: rgba(160, 112, 232, .045);
+  border-radius: var(--slate-radius);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-secondary) 4.5%, transparent);
 }
 
 .balanceSync > div {
@@ -215,10 +215,10 @@
 .balanceSync button,
 .actions button,
 .payoutActions button {
-  border: 1px solid rgba(48, 208, 248, .32);
-  border-radius: 7px;
-  background: rgba(48, 208, 248, .055);
-  color: #bff3ff;
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-accent) 5.5%, transparent);
+  color: var(--slate-accent);
   padding: 9px 12px;
   font: inherit;
   font-size: 12.5px;
@@ -230,8 +230,8 @@
 .balanceSync button:hover:not(:disabled),
 .actions button:hover:not(:disabled),
 .payoutActions button:hover:not(:disabled) {
-  border-color: rgba(48, 208, 248, .55);
-  background: rgba(48, 208, 248, .085);
+  border-color: color-mix(in srgb, var(--slate-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--slate-accent) 8.5%, transparent);
 }
 
 .balanceSync button:disabled,
@@ -251,14 +251,14 @@
 }
 
 .payoutActions a {
-  color: #86dff1;
+  color: var(--slate-accent);
   font-size: 12.5px;
   font-weight: 750;
   text-decoration: none;
 }
 
 .history {
-  border-top: 1px solid rgba(57, 77, 92, .35);
+  border-top: 1px solid var(--slate-line);
   padding: 13px 16px 15px;
 }
 
@@ -281,14 +281,14 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 7px;
-  border: 1px solid rgba(64, 86, 103, .24);
-  background: rgba(255,255,255,.01);
-  color: #81929d;
+  border-radius: var(--slate-radius);
+  border: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 1%, transparent);
+  color: var(--slate-muted);
   font-size: 12.5px;
 }
 
-.historyRows strong { color: #72e5bc; }
+.historyRows strong { color: var(--slate-positive); }
 .historyRows i {
   overflow: hidden;
   text-overflow: ellipsis;

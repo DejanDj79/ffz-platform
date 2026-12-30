@@ -86,8 +86,8 @@ function EquityCurve({
       <svg viewBox={`0 0 ${width} ${height}`} className={styles.equityChart} preserveAspectRatio="none">
         <defs>
           <linearGradient id="freeJournalStroke" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#30d0f8" />
-            <stop offset="100%" stopColor="#a070e8" />
+            <stop offset="0%" stopColor="var(--slate-accent)" />
+            <stop offset="100%" stopColor="var(--slate-secondary)" />
           </linearGradient>
           <linearGradient
             id="freeJournalFill"
@@ -97,10 +97,10 @@ function EquityCurve({
             y2={height - padY}
             gradientUnits="userSpaceOnUse"
           >
-            <stop offset="0%" stopColor="#31d7a1" stopOpacity="0.16" />
-            <stop offset={`${zeroOffset}%`} stopColor="#31d7a1" stopOpacity="0.04" />
-            <stop offset={`${zeroOffset}%`} stopColor="#ff6675" stopOpacity="0.04" />
-            <stop offset="100%" stopColor="#ff6675" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="var(--slate-positive)" stopOpacity="0.16" />
+            <stop offset={`${zeroOffset}%`} stopColor="var(--slate-positive)" stopOpacity="0.04" />
+            <stop offset={`${zeroOffset}%`} stopColor="var(--slate-negative)" stopOpacity="0.04" />
+            <stop offset="100%" stopColor="var(--slate-negative)" stopOpacity="0.16" />
           </linearGradient>
         </defs>
 

@@ -16,9 +16,9 @@
   display: grid;
   align-content: center;
   gap: 5px;
-  border: 1px solid rgba(61,82,97,.3);
-  border-radius: 8px;
-  background: rgba(255,255,255,.01);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 1%, transparent);
 }
 
 .wide {
@@ -27,15 +27,15 @@
 }
 
 .row > span {
-  color: #81919c;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: .07em;
+  letter-spacing: .025em;
 }
 
 .row > strong {
   min-width: 0;
-  color: #d6e1e7;
+  color: var(--slate-text);
   font-size: 14px;
   font-weight: 680;
   line-height: 1.35;
@@ -43,11 +43,11 @@
 }
 
 .positive {
-  color: #45dbad !important;
+  color: var(--slate-positive) !important;
 }
 
 .negative {
-  color: #ff737f !important;
+  color: var(--slate-negative) !important;
 }
 
 @media (max-width: 430px) {

@@ -217,8 +217,8 @@ function CumulativeChart({ points }: { points: TradeReviewPerformancePoint[] }) 
         <svg viewBox={`0 0 ${width} ${height}`} className={styles.chart} preserveAspectRatio="none">
           <defs>
             <linearGradient id="tradeReviewCumulativeStroke" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#30d0f8" />
-              <stop offset="100%" stopColor="#a070e8" />
+              <stop offset="0%" stopColor="var(--slate-accent)" />
+              <stop offset="100%" stopColor="var(--slate-secondary)" />
             </linearGradient>
             <linearGradient
               id="tradeReviewCumulativeFill"
@@ -228,10 +228,10 @@ function CumulativeChart({ points }: { points: TradeReviewPerformancePoint[] }) 
               y2={height - padY}
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#31d7a1" stopOpacity="0.15" />
-              <stop offset={`${zeroOffset}%`} stopColor="#31d7a1" stopOpacity="0.04" />
-              <stop offset={`${zeroOffset}%`} stopColor="#ff6675" stopOpacity="0.04" />
-              <stop offset="100%" stopColor="#ff6675" stopOpacity="0.15" />
+              <stop offset="0%" stopColor="var(--slate-positive)" stopOpacity="0.15" />
+              <stop offset={`${zeroOffset}%`} stopColor="var(--slate-positive)" stopOpacity="0.04" />
+              <stop offset={`${zeroOffset}%`} stopColor="var(--slate-negative)" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="var(--slate-negative)" stopOpacity="0.15" />
             </linearGradient>
           </defs>
 
@@ -272,8 +272,8 @@ function CumulativeChart({ points }: { points: TradeReviewPerformancePoint[] }) 
               cx={x}
               cy={y}
               r={points.length > 14 ? 2.4 : 3.5}
-              fill="#30d0f8"
-              stroke="#071016"
+              fill="var(--slate-accent)"
+              stroke="var(--slate-bg)"
               strokeWidth="1.5"
               vectorEffect="non-scaling-stroke"
             >
@@ -339,7 +339,7 @@ function PnlBars({ points }: { points: TradeReviewPerformancePoint[] }) {
             const y = Math.min(valueY, zeroY);
             const barHeight = Math.max(1, Math.abs(valueY - zeroY));
             const x = padX + index * slot + (slot - barWidth) / 2;
-            const fill = point.pnl > 0 ? "#45dbad" : point.pnl < 0 ? "#ff737f" : "#61737f";
+            const fill = point.pnl > 0 ? "var(--slate-positive)" : point.pnl < 0 ? "var(--slate-negative)" : "var(--slate-muted)";
 
             return (
               <rect

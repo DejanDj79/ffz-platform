@@ -12,7 +12,7 @@
 .journalTypography [class*="detail"] span,
 .journalTypography [class*="tradeNarrative"] span,
 .journalTypography [class*="tradeScreenshotsTitle"] > span {
-  font-size: calc(11.5px !important + 2px);
+  font-size: 13.5px !important;
 }
 
 .journalTypography small,
@@ -21,7 +21,7 @@
 .journalTypography [class*="kpiCard"] small,
 .journalTypography [class*="statCard"] small,
 .journalTypography [class*="readoutBody"] small {
-  font-size: calc(11px !important + 2px);
+  font-size: 13px !important;
   line-height: 1.45;
 }
 
@@ -29,7 +29,7 @@
 .journalTypography input,
 .journalTypography textarea,
 .journalTypography button {
-  font-size: calc(11.5px !important + 2px);
+  font-size: 13.5px !important;
 }
 
 /* Keep native select menus consistent with the dark Journal UI. */
@@ -38,12 +38,12 @@
 }
 
 .journalTypography select option {
-  color: #eef4f8;
-  background: #0b141c;
+  color: var(--slate-text);
+  background: var(--slate-raised);
 }
 
 .journalTypography th {
-  font-size: calc(10.5px !important + 2px);
+  font-size: 12.5px !important;
 }
 
 .journalTypography td {
@@ -51,24 +51,24 @@
 }
 
 .journalTypography td strong {
-  font-size: calc(11.5px !important + 2px);
+  font-size: 13.5px !important;
 }
 
 .journalTypography [class*="chartLabels"],
 .journalTypography [class*="dailyValue"],
 .journalTypography [class*="dailyColumn"] small {
-  font-size: calc(10px !important + 2px);
+  font-size: 12px !important;
 }
 
 .journalTypography [class*="readoutBody"] p,
 .journalTypography [class*="chartEmpty"],
 .journalTypography [class*="tableEmpty"],
 .journalTypography [class*="emptyState"] {
-  font-size: calc(11px !important + 2px);
+  font-size: 13px !important;
 }
 
 .journalTypography figcaption span {
-  font-size: calc(10px !important + 2px);
+  font-size: 12px !important;
 }
 
 /* Keep Trade History compact: roughly five rows, then scroll inside the table.
@@ -92,11 +92,11 @@
   top: 0;
   z-index: 2;
   height: 35px;
-  background: #0b151d;
+  background: var(--slate-surface);
 }
 
 .journalTypography [class*="historyPanel"]:hover [class*="tableWrap"] {
-  scrollbar-color: #50616d transparent;
+  scrollbar-color: var(--slate-control-line) transparent;
 }
 
 .journalTypography [class*="historyPanel"] [class*="tableWrap"]::-webkit-scrollbar {
@@ -114,11 +114,11 @@
 }
 
 .journalTypography [class*="historyPanel"]:hover [class*="tableWrap"]::-webkit-scrollbar-thumb {
-  background: #50616d;
+  background: var(--slate-raised);
 }
 
 .journalTypography [class*="historyPanel"] [class*="tableWrap"]::-webkit-scrollbar-thumb:hover {
-  background: #677b88;
+  background: var(--slate-raised);
 }
 
 /* Native datetime inputs otherwise render a dark calendar glyph in Chromium. */
@@ -129,7 +129,7 @@
 /* Journal submenu lives in the shared sidebar, outside the route wrapper. */
 [class*="subNavItem"] {
   min-height: 34px !important;
-  font-size: calc(12.5px !important + 2px);
+  font-size: 14.5px !important;
 }
 
 @media (max-width: 720px) {
@@ -137,10 +137,10 @@
   .journalTypography article > span,
   .journalTypography [class*="panelHeader"] span,
   .journalTypography [class*="panelTitle"] span {
-    font-size: calc(11px !important + 2px);
+    font-size: 13px !important;
   }
 
   .journalTypography small {
-    font-size: calc(10.5px !important + 2px);
+    font-size: 12.5px !important;
   }
 }
