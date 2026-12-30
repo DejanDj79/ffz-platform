@@ -150,8 +150,8 @@ function DayPnlChart({
         <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Daily cumulative net P&L">
           <defs>
             <linearGradient id="dashboardRecentStroke" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#30d0f8" />
-              <stop offset="100%" stopColor="#a070e8" />
+              <stop offset="0%" stopColor="var(--slate-accent)" />
+              <stop offset="100%" stopColor="var(--slate-accent)" />
             </linearGradient>
             <linearGradient
               id="dashboardRecentFill"
@@ -161,10 +161,10 @@ function DayPnlChart({
               y2={height - padY}
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#31d7a1" stopOpacity="0.18" />
-              <stop offset={`${zeroOffset}%`} stopColor="#31d7a1" stopOpacity="0.035" />
-              <stop offset={`${zeroOffset}%`} stopColor="#ff6675" stopOpacity="0.035" />
-              <stop offset="100%" stopColor="#ff6675" stopOpacity="0.18" />
+              <stop offset="0%" stopColor="var(--slate-positive)" stopOpacity="0.18" />
+              <stop offset={`${zeroOffset}%`} stopColor="var(--slate-positive)" stopOpacity="0.035" />
+              <stop offset={`${zeroOffset}%`} stopColor="var(--slate-negative)" stopOpacity="0.035" />
+              <stop offset="100%" stopColor="var(--slate-negative)" stopOpacity="0.18" />
             </linearGradient>
           </defs>
 
@@ -275,7 +275,7 @@ function TradeModal({
         <div className={styles.modalMain}>
           <div className={styles.tradeSummary}>
             <div className={styles.summaryGrid}>
-              <div><span>NET P&amp;L</span><strong className={tone(trade.netPnl)}>{trade.netPnl == null ? "—" : signedMoney(trade.netPnl)}</strong></div>
+              <div><span>Net P&amp;L</span><strong className={tone(trade.netPnl)}>{trade.netPnl == null ? "—" : signedMoney(trade.netPnl)}</strong></div>
               <div><span>R MULTIPLE</span><strong className={tone(trade.rMultiple)}>{trade.rMultiple == null ? "—" : `${trade.rMultiple > 0 ? "+" : ""}${number.format(trade.rMultiple)}R`}</strong></div>
               <div><span>GROSS P&amp;L</span><strong className={tone(trade.grossPnl)}>{trade.grossPnl == null ? "—" : signedMoney(trade.grossPnl)}</strong></div>
               <div><span>COMMISSIONS</span><strong>{money.format(trade.commissionFees)}</strong></div>
@@ -360,9 +360,9 @@ export function DashboardRecentTrades({
     <>
       <div className={styles.recentTable}>
         <div className={styles.tableHeader}>
-          <span>DATE</span>
-          <span>SYMBOL</span>
-          <span>NET P&amp;L</span>
+          <span>Date</span>
+          <span>Symbol</span>
+          <span>Net P&amp;L</span>
         </div>
 
         {loading ? (
@@ -398,3 +398,4 @@ export function DashboardRecentTrades({
     </>
   );
 }
+

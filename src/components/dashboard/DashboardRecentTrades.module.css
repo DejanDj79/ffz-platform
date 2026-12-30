@@ -13,12 +13,12 @@
 .tableHeader {
   min-height: 34px;
   padding: 0 15px;
-  border-bottom: 1px solid rgba(63,83,98,.28);
-  color: #5e707c;
-  background: rgba(255,255,255,.008);
+  border-bottom: 1px solid var(--slate-line);
+  color: var(--slate-muted);
+  background: transparent;
   font-size: 9.5px;
   font-weight: 500;
-  letter-spacing: .09em;
+  letter-spacing: normal;
 }
 
 .tableHeader span:last-child {
@@ -30,7 +30,7 @@
   min-height: 53px;
   padding: 0 15px;
   border: 0;
-  border-bottom: 1px solid rgba(63,83,98,.22);
+  border-bottom: 1px solid var(--slate-line);
   cursor: pointer;
   color: inherit;
   text-align: left;
@@ -40,21 +40,21 @@
 }
 
 .tradeRow:hover {
-  background: rgba(48,208,248,.025);
+  background: transparent;
 }
 
 .tradeRow > span {
-  color: #82919a;
+  color: var(--slate-muted);
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: .04em;
+  letter-spacing: normal;
 }
 
 .tradeRow > strong {
-  color: #d3dde3;
+  color: var(--slate-text);
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: .04em;
+  letter-spacing: normal;
 }
 
 .tradeRow > em {
@@ -68,13 +68,13 @@
   min-height: 266px;
   display: grid;
   place-items: center;
-  color: #61737e;
+  color: var(--slate-muted);
   font-size: 13px;
 }
 
-.positive { color: #45dbad !important; }
-.negative { color: #ff737f !important; }
-.neutral { color: #8d9ba5 !important; }
+.positive { color: var(--slate-positive) !important; }
+.negative { color: var(--slate-negative) !important; }
+.neutral { color: var(--slate-muted) !important; }
 
 .modalBackdrop {
   position: fixed;
@@ -84,7 +84,7 @@
   display: grid;
   place-items: center;
   overflow-y: auto;
-  background: rgba(2,7,11,.78);
+  background: transparent;
   backdrop-filter: blur(7px);
 }
 
@@ -92,13 +92,11 @@
   width: min(1180px, 100%);
   max-height: calc(100dvh - 56px);
   overflow: auto;
-  border: 1px solid rgba(77,101,117,.58);
-  border-radius: 12px;
-  color: #eaf2f6;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(160,112,232,.055), transparent 30%),
-    linear-gradient(180deg, #0d171f, #070f15 74%);
-  box-shadow: 0 28px 80px rgba(0,0,0,.52), inset 0 1px rgba(255,255,255,.025);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-text);
+  background: transparent;
+  box-shadow: none;
 }
 
 .modalHeader {
@@ -108,8 +106,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border-bottom: 1px solid rgba(66,87,103,.38);
-  background: rgba(255,255,255,.01);
+  border-bottom: 1px solid var(--slate-line);
+  background: transparent;
 }
 
 .modalHeader > div {
@@ -121,19 +119,19 @@
 }
 
 .modalHeader span {
-  color: #8c9aa3;
+  color: var(--slate-muted);
   font-size: 13px;
   font-weight: 700;
 }
 
 .modalHeader strong {
-  color: #e4edf2;
+  color: var(--slate-text);
   font-size: 13px;
 }
 
 .modalHeader em {
   padding-left: 8px;
-  border-left: 1px solid rgba(78,98,112,.35);
+  border-left: 1px solid var(--slate-line);
   font-size: 12px;
   font-style: normal;
   font-weight: 500;
@@ -145,9 +143,9 @@
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--slate-radius);
   cursor: pointer;
-  color: #8b9aa4;
+  color: var(--slate-muted);
   background: transparent;
   font: inherit;
   font-size: 22px;
@@ -155,8 +153,8 @@
 }
 
 .modalHeader button:hover {
-  color: #eef6fa;
-  background: rgba(255,255,255,.035);
+  color: var(--slate-text);
+  background: transparent;
 }
 
 .modalMain {
@@ -180,19 +178,19 @@
 .summaryWideRows > div {
   min-width: 0;
   padding: 11px 12px;
-  border: 1px solid rgba(64,85,100,.34);
-  border-radius: 7px;
-  background: rgba(255,255,255,.012);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: transparent;
 }
 
 .summaryGrid span,
 .summaryWideRows span,
 .chartHeader span {
   display: block;
-  color: #687b87;
+  color: var(--slate-muted);
   font-size: 9.5px;
   font-weight: 500;
-  letter-spacing: .09em;
+  letter-spacing: normal;
 }
 
 .summaryGrid strong,
@@ -200,7 +198,7 @@
   display: block;
   margin-top: 6px;
   overflow: hidden;
-  color: #d5e0e6;
+  color: var(--slate-text);
   font-size: 12.5px;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -215,12 +213,10 @@
 .chartBlock {
   min-width: 0;
   min-height: 326px;
-  border: 1px solid rgba(64,85,100,.34);
-  border-radius: 8px;
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
   overflow: hidden;
-  background:
-    linear-gradient(rgba(255,255,255,.008), rgba(255,255,255,.002)),
-    #071016;
+  background: transparent;
 }
 
 .chartHeader {
@@ -230,7 +226,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  border-bottom: 1px solid rgba(64,85,100,.3);
+  border-bottom: 1px solid var(--slate-line);
 }
 
 .chartHeader > div {
@@ -240,7 +236,7 @@
 .chartHeader small {
   display: block;
   margin-top: 3px;
-  color: #657681;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 
@@ -262,26 +258,26 @@
 }
 
 .chartGridLine {
-  stroke: rgba(100,124,140,.13);
+  stroke: var(--slate-line);
   stroke-width: 1;
   stroke-dasharray: 3 5;
 }
 
 .zeroLine {
-  stroke: rgba(169,184,194,.28);
+  stroke: var(--slate-line);
   stroke-width: 1;
   stroke-dasharray: 4 5;
 }
 
 .chartPoint {
-  fill: #30d0f8;
-  stroke: #071016;
+  fill: var(--slate-accent);
+  stroke: var(--slate-surface);
   stroke-width: 1.5;
 }
 
 .selectedChartPoint {
-  fill: #f4f8fa;
-  stroke: #30d0f8;
+  fill: var(--slate-text);
+  stroke: var(--slate-accent);
   stroke-width: 2.5;
 }
 
@@ -291,15 +287,15 @@
   display: flex;
   justify-content: space-between;
   pointer-events: none;
-  color: #526671;
+  color: var(--slate-muted);
   font-size: 9px;
 }
 
 .detailTableWrap {
   margin: 0 18px;
   overflow-x: auto;
-  border: 1px solid rgba(64,85,100,.32);
-  border-radius: 7px;
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
 }
 
 .detailTable {
@@ -311,7 +307,7 @@
 .detailTable th,
 .detailTable td {
   padding: 9px 11px;
-  border-right: 1px solid rgba(64,85,100,.22);
+  border-right: 1px solid var(--slate-line);
   text-align: left;
   white-space: nowrap;
 }
@@ -322,21 +318,21 @@
 }
 
 .detailTable th {
-  color: #627581;
-  background: rgba(255,255,255,.012);
+  color: var(--slate-muted);
+  background: transparent;
   font-size: 9px;
   font-weight: 500;
-  letter-spacing: .07em;
+  letter-spacing: normal;
 }
 
 .detailTable td {
-  border-top: 1px solid rgba(64,85,100,.26);
-  color: #aebbc3;
+  border-top: 1px solid var(--slate-line);
+  color: var(--slate-text);
   font-size: 13px;
 }
 
 .detailTable td strong {
-  color: #d6e1e7;
+  color: var(--slate-text);
 }
 
 .modalFooter {
@@ -347,8 +343,8 @@
   align-items: center;
   justify-content: flex-end;
   gap: 9px;
-  border-top: 1px solid rgba(66,87,103,.36);
-  background: rgba(255,255,255,.008);
+  border-top: 1px solid var(--slate-line);
+  background: transparent;
 }
 
 .modalFooter button,
@@ -358,31 +354,31 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 7px;
+  border-radius: var(--slate-radius);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: .06em;
+  letter-spacing: normal;
 }
 
 .modalFooter button {
-  border: 1px solid rgba(84,104,118,.32);
+  border: 1px solid var(--slate-line);
   cursor: pointer;
-  color: #91a0aa;
-  background: rgba(255,255,255,.018);
+  color: var(--slate-muted);
+  background: transparent;
 }
 
 .modalFooter a {
-  border: 1px solid rgba(48,208,248,.42);
-  color: #30d0f8;
+  border: 1px solid var(--slate-line);
+  color: var(--slate-accent);
   text-decoration: none;
-  background: rgba(48,208,248,.055);
+  background: transparent;
 }
 
 .modalFooter button:hover,
 .modalFooter a:hover {
-  border-color: rgba(48,208,248,.55);
-  color: #dff9ff;
+  border-color: var(--slate-line);
+  color: var(--slate-text);
 }
 
 @media (max-width: 980px) {
@@ -422,3 +418,14 @@
     flex: 1;
   }
 }
+
+.recentTable { min-height: 0; }
+.tableHeader, .tradeRow { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); padding-inline: 0; gap: 8px; }
+.tableHeader { font-size: 12px; font-weight: 400; }
+.tradeRow { min-height: 46px; }
+.tradeRow:hover { background: var(--slate-surface); }
+.tradeRow:focus-visible { outline: 2px solid var(--slate-accent); outline-offset: -2px; }
+.modalBackdrop { background: rgb(8 12 18 / .84); backdrop-filter: none; }
+.modal { background: var(--slate-surface); }
+.modalFooter a { background: var(--slate-accent); color: var(--slate-accent-ink); }
+.zeroLine { stroke: var(--slate-muted); }

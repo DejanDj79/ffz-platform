@@ -241,6 +241,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [authState, setAuthState] = useState<"loading" | "authenticated" | "unauthenticated">("loading");
   const [user, setUser] = useState<AuthUser | null>(null);
+  const navigationRef = useRef<HTMLElement | null>(null);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
 
@@ -252,7 +253,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMobileOpen(false);
     setAccountMenuOpen(false);
+    navigationRef.current?.querySelectorAll("details[open]").forEach((item) => item.removeAttribute("open"));
   }, [pathname]);
+
+  useEffect(() => {
+    function closeNavigation() {
+      navigationRef.current?.querySelectorAll("details[open]").forEach((item) => item.removeAttribute("open"));
+      setMobileOpen(false);
+    }
+    function onPointerDown(event: PointerEvent) {
+      if (!navigationRef.current?.contains(event.target as Node) &&
+          !(event.target as HTMLElement).closest("[data-navigation-toggle]")) closeNavigation();
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") closeNavigation();
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -400,8 +422,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     [pathname],
   );
 
-  const workspaceItems = NAV_ITEMS.filter((item) => item.section === "workspace");
-  const trackingItems = NAV_ITEMS.filter((item) => item.section === "tracking");
+  const primaryItems = ["/dashboard", "/trading-desk", "/tools/risk-calculator", "/journal", "/weekly-review", "/economic-calendar"].map((href) => NAV_ITEMS.find((item) => item.href === href)!);
+  const accountItems = NAV_ITEMS.filter((item) => ["/challenges", "/ledger", "/prop-journey"].includes(item.href));
   const creatorItems = user?.role === "CREATOR"
     ? NAV_ITEMS.filter((item) => item.section === "creator")
     : [];
@@ -431,98 +453,40 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={styles.shell}>
-      {mobileOpen && (
-        <button
-          className={styles.backdrop}
-          type="button"
-          aria-label="Close navigation"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-
-      <aside className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ""}`}>
-        <div className={styles.brand}>
-          <div className={styles.logoFrame}>
-            <Image
-              src="/ffz-logo.png"
-              alt="Futures From Zero"
-              width={420}
-              height={130}
-              priority
-              className={styles.logo}
-            />
-          </div>
-          <button
-            className={styles.sidebarClose}
-            type="button"
-            aria-label="Close navigation"
-            onClick={() => setMobileOpen(false)}
-          >
-            <Icon name="close" />
+      <header className={styles.topbar}>
+        <div className={styles.topbarInner}>
+          <button className={styles.mobileToggle} type="button" data-navigation-toggle
+            aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen}
+            aria-controls="ffz-main-navigation" onClick={() => setMobileOpen((current) => !current)}>
+            <Icon name={mobileOpen ? "close" : "menu"} />
           </button>
-        </div>
-
-        <nav className={styles.nav} aria-label="Main navigation">
-          <NavSection title="WORKSPACE" items={workspaceItems} pathname={pathname} />
-          <NavSection title="TRACKING" items={trackingItems} pathname={pathname} />
-          {creatorItems.length > 0 && (
-            <NavSection title="CREATOR" items={creatorItems} pathname={pathname} />
-          )}
-        </nav>
-
-        <div className={styles.sidebarBottom}>
-          <Link
-            href="/upgrade"
-            className={`${styles.planCard} ${user.access === "FREE" ? styles.planCardFree : styles.planCardPro}`}
-          >
-            <span>
-              <strong>FFZ {user.access}</strong>
-              <small>
-                {user.access === "CREATOR"
-                  ? "Pro included with creator access"
-                  : user.access === "FOUNDER"
-                    ? "Lifetime Pro access"
-                    : user.access === "FREE"
-                      ? "Unlock the full trading workflow"
-                      : "Billing and plan settings"}
-              </small>
-            </span>
-            <b>{user.access === "FREE" ? "UPGRADE" : user.access === "PRO" ? "MANAGE" : "PLANS"}</b>
+          <Link href="/dashboard" className={styles.brand} aria-label="Futures From Zero dashboard">
+            <Image src="/ffz-logo.png" alt="Futures From Zero" width={420} height={130} priority className={styles.logo} />
           </Link>
-          <p>FFZ Platform <span>v0.2</span></p>
-        </div>
-      </aside>
-
-      <div className={styles.stage}>
-        <div className={styles.mobileHeader}>
-          <div className={styles.mobileLogoFrame}>
-            <Image src="/ffz-logo.png" alt="Futures From Zero" width={300} height={90} className={styles.logo} />
-          </div>
-          <button type="button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
-            <Icon name="menu" />
-          </button>
-        </div>
-
-        <header className={styles.pageHeader}>
-          <div className={styles.pageIdentity}>
-            <span className={styles.pageIcon}><Icon name={page.icon} /></span>
-            <div>
-              <span className={styles.eyebrow}>FFZ PLATFORM</span>
-              <h1>{page.title}</h1>
-              {/* <p>{page.subtitle}</p> */}
-            </div>
-          </div>
-
+          <nav id="ffz-main-navigation" ref={navigationRef} className={`${styles.nav} ${mobileOpen ? styles.navOpen : ""}`} aria-label="Main navigation">
+            {primaryItems.map((item) => (
+              <div className={styles.navEntry} key={item.href}>
+                <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined}
+                  className={`${styles.navItem} ${(isActive(pathname, item.href) || item.children?.some((child) => isSubActive(pathname, child.href))) ? styles.active : ""}`}>
+                  {item.label === "Economic Calendar" ? "Calendar" : item.label}
+                </Link>
+                {item.children && <NavDropdown title={item.label + " options"} compact items={item.children} pathname={pathname} />}
+              </div>
+            ))}
+            <NavDropdown title="Accounts" items={accountItems} pathname={pathname} />
+            {creatorItems.length > 0 && <NavDropdown title="Creator" items={creatorItems} pathname={pathname} />}
+          </nav>
           <div className={styles.headerActions}>
             <button className={styles.logTradeButton} type="button" onClick={logTrade}>
               <span>+</span>
-              <b>LOG TRADE</b>
+              <b>Log trade</b>
             </button>
 
             <div className={styles.accountMenuWrap} ref={accountMenuRef}>
               <button
                 className={styles.accountButton}
                 type="button"
+                aria-label={`Account menu, ${name}, FFZ ${user.access}`}
                 aria-haspopup="menu"
                 aria-expanded={accountMenuOpen}
                 onClick={() => setAccountMenuOpen((current) => !current)}
@@ -630,8 +594,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               )}
             </div>
           </div>
-        </header>
+        </div>
+      </header>
 
+      <div className={styles.stage}>
+        {pathname !== "/dashboard" && (
+          <div className={styles.pageIdentity}><h1>{page.title}</h1></div>
+        )}
         {!pathname.startsWith("/economic-calendar") && !pathname.startsWith("/upgrade") && (
           <EconomicCalendarAlert />
         )}
@@ -642,125 +611,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function NavSection({ title, items, pathname }: { title: string; items: NavItem[]; pathname: string }) {
-  const activeGroups = items
-    .filter((item) => item.children?.some((child) => isSubActive(pathname, child.href)))
-    .map((item) => item.href);
-  const activeKey = activeGroups.join("|");
-  const [openItems, setOpenItems] = useState<string[]>(activeGroups);
-
-  useEffect(() => {
-    if (!activeKey) return;
-    setOpenItems((current) => {
-      const missing = activeGroups.filter((href) => !current.includes(href));
-      return missing.length === 0 ? current : [...current, ...missing];
-    });
-  }, [activeKey, pathname]);
-
-  function toggleGroup(href: string) {
-    setOpenItems((current) =>
-      current.includes(href)
-        ? current.filter((item) => item !== href)
-        : [...current, href],
-    );
-  }
-
+function NavDropdown({ title, items, pathname, compact = false }: { title: string; items: NavChild[]; pathname: string; compact?: boolean }) {
+  const active = items.some((item) => isSubActive(pathname, item.href));
   return (
-    <div className={styles.navSection}>
-      <div className={styles.navTitle}>{title}</div>
-      <div className={styles.navList}>
-        {items.map((item) => {
-          const active = isActive(pathname, item.href) || item.children?.some((child) => isSubActive(pathname, child.href));
-          const open = item.children ? openItems.includes(item.href) : false;
-          const subNavHeight = item.children ? item.children.length * 36 + 8 : 0;
-
-          return (
-            <div key={`${item.section}-${item.href}`} className={styles.navEntry}>
-              <div style={{ position: "relative" }}>
-                <Link
-                  href={item.href}
-                  className={`${styles.navItem} ${active ? styles.active : ""}`}
-                  style={{
-                    gridTemplateColumns: "31px minmax(0, 1fr)",
-                    paddingRight: item.children ? 38 : 10,
-                  }}
-                >
-                  <span className={styles.navIcon}><Icon name={item.icon} /></span>
-                  <span>{item.label}</span>
-                </Link>
-
-                {item.children && (
-                  <button
-                    type="button"
-                    aria-label={`${open ? "Collapse" : "Expand"} ${item.label}`}
-                    aria-expanded={open}
-                    onClick={() => toggleGroup(item.href)}
-                    style={{
-                      position: "absolute",
-                      right: 7,
-                      top: "50%",
-                      width: 28,
-                      height: 30,
-                      display: "grid",
-                      placeItems: "center",
-                      padding: 0,
-                      border: 0,
-                      borderRadius: 6,
-                      cursor: "pointer",
-                      color: open ? "#30d0f8" : "#52636e",
-                      background: "transparent",
-                      transform: "translateY(-50%)",
-                    }}
-                  >
-                    <span
-                      style={{
-                        display: "grid",
-                        placeItems: "center",
-                        transform: open ? "rotate(90deg)" : "rotate(0deg)",
-                        transition: "transform 160ms ease, color 160ms ease",
-                      }}
-                    >
-                      <Icon name="chevron" />
-                    </span>
-                  </button>
-                )}
-              </div>
-
-              {item.children && (
-                <div
-                  className={styles.subNav}
-                  aria-label={`${item.label} navigation`}
-                  aria-hidden={!open}
-                  style={{
-                    maxHeight: open ? subNavHeight : 0,
-                    opacity: open ? 1 : 0,
-                    overflow: "hidden",
-                    marginTop: open ? 1 : 0,
-                    marginBottom: open ? 4 : 0,
-                    pointerEvents: open ? "auto" : "none",
-                    transition: "max-height 180ms ease, opacity 140ms ease, margin 180ms ease",
-                  }}
-                >
-                  {item.children.map((child) => {
-                    const childActive = isSubActive(pathname, child.href);
-
-                    return (
-                      <Link
-                        key={child.href}
-                        href={child.href}
-                        tabIndex={open ? 0 : -1}
-                        className={`${styles.subNavItem} ${childActive ? styles.subNavActive : ""}`}
-                      >
-                        {child.label}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
+    <details className={`${styles.dropdown} ${active && !compact ? styles.active : ""}`}>
+      <summary className={compact ? styles.compactTrigger : styles.groupTrigger} aria-label={title}>
+        {!compact && title}<Icon name="chevron" />
+      </summary>
+      <div className={styles.dropdownPanel}>
+        {items.map((item) => (
+          <Link href={item.href} key={item.href} aria-current={isSubActive(pathname, item.href) ? "page" : undefined}
+            onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>
+            {item.label}
+          </Link>
+        ))}
       </div>
-    </div>
+    </details>
   );
 }
