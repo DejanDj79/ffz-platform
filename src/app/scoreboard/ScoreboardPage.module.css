@@ -6,10 +6,10 @@
 
 .creatorTools a {
   padding: 9px 12px;
-  border: 1px solid rgba(160, 112, 232, .52);
-  border-radius: 8px;
-  color: #d8c6ff;
-  background: rgba(160, 112, 232, .08);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 52%, transparent);
+  border-radius: var(--slate-radius);
+  color: var(--slate-secondary);
+  background: color-mix(in srgb, var(--slate-secondary) 8%, transparent);
   text-decoration: none;
   font-size: 12px;
   font-weight: 500;
@@ -17,6 +17,6 @@
 }
 
 .creatorTools a:hover {
-  border-color: rgba(160, 112, 232, .78);
-  background: rgba(160, 112, 232, .13);
+  border-color: color-mix(in srgb, var(--slate-secondary) 78%, transparent);
+  background: color-mix(in srgb, var(--slate-secondary) 13%, transparent);
 }

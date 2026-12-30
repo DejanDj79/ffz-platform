@@ -4,7 +4,7 @@
   display: grid;
   grid-template-rows: auto auto 1fr;
   gap: 11px;
-  background: linear-gradient(180deg, rgba(255,255,255,.006), transparent);
+  background: transparent;
 }
 
 .toolbar {
@@ -24,33 +24,33 @@
 }
 
 .toolbar strong {
-  color: #e3edf2;
+  color: var(--slate-text);
   font-size: 15px;
   font-weight: 500;
 }
 
 .toolbar small {
-  color: #788a95;
+  color: var(--slate-muted);
   font-size: 12.5px;
 }
 
 .toolbar button {
   width: 36px;
   height: 34px;
-  border: 1px solid rgba(74,96,112,.45);
-  border-radius: 7px;
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
   cursor: pointer;
-  color: #9aabb5;
-  background: rgba(255,255,255,.018);
+  color: var(--slate-muted);
+  background: color-mix(in srgb, var(--slate-text) 1.8%, transparent);
   font: inherit;
   font-size: 23px;
   line-height: 1;
 }
 
 .toolbar button:hover {
-  color: #30d0f8;
-  border-color: rgba(48,208,248,.45);
-  background: rgba(48,208,248,.055);
+  color: var(--slate-accent);
+  border-color: color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-accent) 5.5%, transparent);
 }
 
 .weekdays {
@@ -61,10 +61,10 @@
 
 .weekdays span {
   padding: 5px 2px;
-  color: #657783;
+  color: var(--slate-muted);
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
   text-align: center;
 }
 
@@ -78,7 +78,7 @@
 .day,
 .emptyDay {
   min-width: 0;
-  border-radius: 8px;
+  border-radius: var(--slate-radius);
 }
 
 .day {
@@ -88,8 +88,8 @@
   grid-template-rows: auto 1fr auto;
   gap: 4px;
   overflow: hidden;
-  border: 1px solid rgba(67,88,103,.34);
-  background: rgba(255,255,255,.012);
+  border: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 1.2%, transparent);
 }
 
 .day::after {
@@ -101,7 +101,7 @@
 }
 
 .dayNumber {
-  color: #738590;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 700;
 }
@@ -116,30 +116,30 @@
 }
 
 .day small {
-  color: #70818c;
+  color: var(--slate-muted);
   font-size: 14px;
 }
 
 .winDay {
-  border-color: rgba(69,219,173,.22);
-  background: linear-gradient(180deg, rgba(69,219,173,.075), rgba(69,219,173,.018));
+  border-color: color-mix(in srgb, var(--slate-positive) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-positive) 7.5%, transparent);
 }
-.winDay strong { color: #45dbad; }
-.winDay::after { background: #45dbad; }
+.winDay strong { color: var(--slate-positive); }
+.winDay::after { background: var(--slate-positive); }
 
 .lossDay {
-  border-color: rgba(255,115,127,.22);
-  background: linear-gradient(180deg, rgba(255,115,127,.072), rgba(255,115,127,.016));
+  border-color: color-mix(in srgb, var(--slate-negative) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-negative) 9%, var(--slate-surface));
 }
-.lossDay strong { color: #ff737f; }
-.lossDay::after { background: #ff737f; }
+.lossDay strong { color: var(--slate-negative); }
+.lossDay::after { background: var(--slate-negative); }
 
 .flatDay {
-  border-color: rgba(160,112,232,.24);
-  background: linear-gradient(180deg, rgba(160,112,232,.065), rgba(160,112,232,.014));
+  border-color: color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-secondary) 6.5%, transparent);
 }
-.flatDay strong { color: #b998ee; }
-.flatDay::after { background: #a070e8; }
+.flatDay strong { color: var(--slate-secondary); }
+.flatDay::after { background: var(--slate-secondary); }
 
 .noTrade {
   opacity: .62;
@@ -147,20 +147,20 @@
 
 .noTradeLabel {
   align-self: center;
-  color: #475963 !important;
-  font-size: calc(13px !important + 2px);
+  color: var(--slate-muted) !important;
+  font-size: 15px !important;
 }
 
 .today {
-  box-shadow: inset 0 0 0 1px rgba(48,208,248,.58);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--slate-accent) 48%, transparent);
 }
 
-.positive { color: #45dbad; }
-.negative { color: #ff737f; }
+.positive { color: var(--slate-positive); }
+.negative { color: var(--slate-negative); }
 
 .emptyDay {
-  border: 1px solid rgba(61,80,94,.12);
-  background: rgba(255,255,255,.004);
+  border: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 0.4%, transparent);
 }
 
 @media (max-width: 1120px) {

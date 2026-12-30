@@ -17,7 +17,7 @@
 .upgradeButton,
 .presetActions button {
   min-height: 30px;
-  border-radius: 7px;
+  border-radius: var(--slate-radius);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -27,15 +27,15 @@
 .toolButton {
   min-width: 0;
   padding: 0 8px;
-  border: 1px solid rgba(48, 208, 248, .34);
-  color: #85e8fb;
-  background: rgba(48, 208, 248, .045);
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  color: var(--slate-accent);
+  background: color-mix(in srgb, var(--slate-accent) 4.5%, transparent);
   cursor: pointer;
 }
 
 .toolButton:hover:not(:disabled) {
-  border-color: rgba(48, 208, 248, .62);
-  background: rgba(48, 208, 248, .08);
+  border-color: color-mix(in srgb, var(--slate-accent) 62%, transparent);
+  background: color-mix(in srgb, var(--slate-accent) 8%, transparent);
 }
 
 .toolButton:disabled {
@@ -44,17 +44,17 @@
 }
 
 .message {
-  color: #7f909d;
+  color: var(--slate-muted);
   font-size: 13px;
   line-height: 1.35;
 }
 
 .message a {
-  color: #7fe6fa;
+  color: var(--slate-accent);
 }
 
 .error {
-  color: #ff8f95;
+  color: var(--slate-negative);
 }
 
 .modalBackdrop {
@@ -74,11 +74,11 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(68, 91, 109, .66);
-  border-radius: 12px;
-  color: #eef4f8;
-  background: linear-gradient(180deg, rgba(12, 23, 31, .99), rgba(6, 14, 21, .995));
-  box-shadow: 0 28px 90px rgba(0, 0, 0, .5);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-text);
+  background: var(--slate-surface);
+  box-shadow: var(--slate-overlay-shadow);
 }
 
 .rulesModal {
@@ -97,8 +97,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
-  border-bottom: 1px solid rgba(68, 91, 109, .4);
-  background: rgba(255, 255, 255, .012);
+  border-bottom: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 1.2%, transparent);
 }
 
 .modalHeader > div {
@@ -106,15 +106,15 @@
 }
 
 .modalHeader span {
-  color: #30d0f8;
+  color: var(--slate-accent);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .13em;
+  letter-spacing: .025em;
 }
 
 .modalHeader h2 {
   margin: 5px 0 0;
-  color: #eef5f8;
+  color: var(--slate-text);
   font-size: 22px;
   line-height: 1.15;
 }
@@ -122,7 +122,7 @@
 .modalHeader p {
   max-width: 760px;
   margin: 6px 0 0;
-  color: #81929d;
+  color: var(--slate-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -134,10 +134,10 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid rgba(82, 104, 119, .5);
-  border-radius: 8px;
-  color: #a9b6bf;
-  background: rgba(255, 255, 255, .025);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  color: var(--slate-muted);
+  background: color-mix(in srgb, var(--slate-text) 2.5%, transparent);
   font: inherit;
   font-size: 22px;
   line-height: 1;
@@ -145,8 +145,8 @@
 }
 
 .closeButton:hover {
-  color: #eef5f8;
-  border-color: rgba(48, 208, 248, .42);
+  color: var(--slate-text);
+  border-color: color-mix(in srgb, var(--slate-accent) 48%, transparent);
 }
 
 .modalBody {
@@ -174,19 +174,19 @@
   display: grid;
   align-content: center;
   gap: 5px;
-  border: 1px solid rgba(68, 91, 109, .38);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .018);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 1.8%, transparent);
 }
 
 .ruleItem span {
-  color: #82939e;
+  color: var(--slate-muted);
   font-size: 12px;
   line-height: 1.25;
 }
 
 .ruleItem strong {
-  color: #edf4f8;
+  color: var(--slate-text);
   font-size: 14px;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -195,10 +195,10 @@
 .reviewNote {
   margin: 12px 0 0;
   padding: 11px 12px;
-  border: 1px solid rgba(160, 112, 232, .28);
-  border-radius: 8px;
-  color: #bfa7de;
-  background: rgba(160, 112, 232, .045);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  border-radius: var(--slate-radius);
+  color: var(--slate-secondary);
+  background: color-mix(in srgb, var(--slate-secondary) 4.5%, transparent);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -211,7 +211,7 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 10px 18px;
-  border-top: 1px solid rgba(68, 91, 109, .36);
+  border-top: 1px solid var(--slate-line);
 }
 
 .sourceButton,
@@ -225,18 +225,18 @@
 }
 
 .sourceButton {
-  border: 1px solid rgba(86, 108, 124, .55);
-  color: #d5e0e6;
-  background: rgba(255, 255, 255, .025);
+  border: 1px solid var(--slate-line);
+  color: var(--slate-text);
+  background: color-mix(in srgb, var(--slate-text) 2.5%, transparent);
 }
 
 .doneButton,
 .createButton,
 .upgradeButton {
   padding: 0 13px;
-  border: 1px solid #4dd9f9;
-  color: #031018;
-  background: linear-gradient(180deg, #45dafc, #29bce9);
+  border: 1px solid var(--slate-accent);
+  color: var(--slate-accent-ink);
+  background: var(--slate-accent);
   cursor: pointer;
 }
 
@@ -255,13 +255,13 @@
 }
 
 .managerToolbar strong {
-  color: #dfe9ee;
+  color: var(--slate-text);
   font-size: 13px;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
 }
 
 .managerToolbar span {
-  color: #7e909b;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 
@@ -277,9 +277,9 @@
   justify-content: space-between;
   gap: 16px;
   padding: 11px 12px;
-  border: 1px solid rgba(68, 91, 109, .4);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, .016);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 1.6%, transparent);
 }
 
 .presetIdentity {
@@ -289,17 +289,17 @@
 }
 
 .presetIdentity strong {
-  color: #edf4f8;
+  color: var(--slate-text);
   font-size: 14px;
 }
 
 .presetIdentity span {
-  color: #a8b5be;
+  color: var(--slate-muted);
   font-size: 12.5px;
 }
 
 .presetIdentity small {
-  color: #70838f;
+  color: var(--slate-muted);
   font-size: 14px;
 }
 
@@ -315,21 +315,21 @@
 .presetActions button {
   min-height: 31px;
   padding: 0 9px;
-  border: 1px solid rgba(85, 108, 124, .52);
-  color: #d5e0e6;
-  background: rgba(255, 255, 255, .025);
+  border: 1px solid var(--slate-line);
+  color: var(--slate-text);
+  background: color-mix(in srgb, var(--slate-text) 2.5%, transparent);
   cursor: pointer;
 }
 
 .presetActions button:hover:not(:disabled) {
-  border-color: rgba(48, 208, 248, .5);
-  color: #8ee9fb;
+  border-color: color-mix(in srgb, var(--slate-accent) 50%, transparent);
+  color: var(--slate-accent);
 }
 
 .presetActions .deleteButton {
-  border-color: rgba(235, 91, 101, .38);
-  color: #ff9ca4;
-  background: rgba(235, 91, 101, .04);
+  border-color: color-mix(in srgb, var(--slate-negative) 48%, transparent);
+  color: var(--slate-negative);
+  background: color-mix(in srgb, var(--slate-negative) 4%, transparent);
 }
 
 .presetActions button:disabled {
@@ -345,15 +345,15 @@
   align-content: center;
   gap: 8px;
   padding: 28px;
-  border: 1px dashed rgba(72, 96, 112, .48);
-  border-radius: 10px;
+  border: 1px dashed var(--slate-line);
+  border-radius: var(--slate-radius);
   text-align: center;
 }
 
 .emptyManager strong,
 .proGate h3 {
   margin: 0;
-  color: #e5edf1;
+  color: var(--slate-text);
   font-size: 18px;
 }
 
@@ -361,16 +361,16 @@
 .proGate p {
   max-width: 620px;
   margin: 0;
-  color: #81929d;
+  color: var(--slate-muted);
   font-size: 13px;
   line-height: 1.55;
 }
 
 .proGate > span {
-  color: #c59cf7;
+  color: var(--slate-secondary);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .14em;
+  letter-spacing: .025em;
 }
 
 .readOnlyPresets {
@@ -385,18 +385,18 @@
   padding: 9px 10px;
   display: grid;
   gap: 3px;
-  border: 1px solid rgba(160, 112, 232, .22);
-  border-radius: 8px;
-  background: rgba(160, 112, 232, .035);
+  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-secondary) 3.5%, transparent);
 }
 
 .readOnlyPresets strong {
-  color: #e7dcf8;
+  color: var(--slate-text);
   font-size: 13px;
 }
 
 .readOnlyPresets span {
-  color: #927dae;
+  color: var(--slate-muted);
   font-size: 14px;
 }
 
@@ -408,7 +408,7 @@
 
   .modal {
     max-height: calc(100vh - 20px);
-    border-radius: 11px 11px 0 0;
+    border-radius: var(--slate-radius);
   }
 
   .modalHeader {

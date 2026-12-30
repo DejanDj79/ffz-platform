@@ -1,4 +1,4 @@
-/* FFZ Slate — shared tokens. Apply only to the authenticated shell and migrated views. */
+/* FFZ Slate — shared design tokens for the application and public pages. */
 :root {
   --slate-bg: #10141b;
   --slate-surface: #141922;
@@ -11,8 +11,24 @@
   --slate-positive: #85b9b2;
   --slate-negative: #cf959f;
   --slate-warning: #d5b487;
+  --slate-secondary: #b3a5ca;
+  --slate-control-line: #485568;
+  --slate-overlay-shadow: 0 18px 48px rgba(0, 0, 0, .35);
   --slate-radius: 0px;
   --slate-font: var(--font-slate-inter), Inter, "Segoe UI", Arial, sans-serif;
   --slate-space: 4px;
   --slate-content-width: 1450px;
 }
+
+/* Shared keyboard focus and native form control treatment. Component modules
+   retain local sizes, layouts, semantic states and disabled behavior. */
+:where(button, input, select, textarea, a, summary):focus-visible {
+  outline: 2px solid var(--slate-accent);
+  outline-offset: 2px;
+}
+:where(input, select, textarea) {
+  color-scheme: dark;
+  accent-color: var(--slate-accent);
+}
+:where(input, textarea)::placeholder { color: var(--slate-muted); opacity: .85; }
+select option, select optgroup { color: var(--slate-text); background: var(--slate-surface); }

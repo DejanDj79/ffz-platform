@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import styles from "./Auth.module.css";
+import styles from "@/app/login/Auth.module.css";
 
 function safeNextPath() {
   if (typeof window === "undefined") return "/dashboard";

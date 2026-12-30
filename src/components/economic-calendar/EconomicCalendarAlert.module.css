@@ -11,61 +11,48 @@
     auto;
   gap: 13px;
   align-items: center;
-  border: 1px solid rgba(255, 82, 95, .30);
-  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--slate-negative) 48%, transparent);
+  border-radius: var(--slate-radius);
   color: inherit;
   text-decoration: none;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(255, 82, 95, .075),
-      rgba(7, 15, 21, .72) 42%,
-      rgba(7, 15, 21, .62)
-    );
+  background: color-mix(in srgb, var(--slate-negative) 9%, var(--slate-surface));
   backdrop-filter: blur(8px);
 }
 
 .alert:hover {
-  border-color: rgba(255, 82, 95, .5);
-  background:
-    linear-gradient(
-      90deg,
-      rgba(255, 82, 95, .095),
-      rgba(7, 15, 21, .76) 42%,
-      rgba(7, 15, 21, .66)
-    );
+  border-color: color-mix(in srgb, var(--slate-negative) 50%, transparent);
+  background: color-mix(in srgb, var(--slate-negative) 9%, var(--slate-surface));
 }
 
 .alertImpact {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #ff7580;
+  color: var(--slate-negative);
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: .09em;
+  letter-spacing: .025em;
 }
 
 .alertImpact i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ff525f;
-  box-shadow:
-    0 0 10px rgba(255, 82, 95, .42);
+  background: var(--slate-negative);
+  box-shadow: none;
 }
 
 .alert > strong {
   min-width: 0;
   overflow: hidden;
-  color: #dfe8ec;
+  color: var(--slate-text);
   font-size: 13px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .alertCountdown {
-  color: #ff8490;
+  color: var(--slate-negative);
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -73,7 +60,7 @@
 }
 
 .alert > small {
-  color: #6e818d;
+  color: var(--slate-muted);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;

@@ -1,7 +1,7 @@
 .page {
   width: 100%;
   padding: 0 0 4px;
-  color: #eef4f8;
+  color: var(--slate-text);
 }
 
 .summaryGrid {
@@ -16,14 +16,9 @@
 
 .summaryCard,
 .calendarPanel {
-  border: 1px solid rgba(68, 91, 109, .44);
-  border-radius: 10px;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(10, 21, 29, .91),
-      rgba(5, 13, 20, .94)
-    );
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
   backdrop-filter: blur(8px);
 }
 
@@ -36,16 +31,16 @@
 }
 
 .summaryCard > span {
-  color: #667984;
+  color: var(--slate-muted);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: .1em;
+  letter-spacing: .025em;
 }
 
 .summaryCard > strong {
   margin-top: 8px;
   overflow: hidden;
-  color: #e7eef2;
+  color: var(--slate-text);
   font-size: 24px;
   line-height: 1.05;
   white-space: nowrap;
@@ -54,44 +49,34 @@
 
 .summaryCard > small {
   margin-top: 6px;
-  color: #637681;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 
 .riskHigh {
-  border-color: rgba(255, 79, 91, .4);
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 79, 91, .065),
-      rgba(5, 13, 20, .94) 65%
-    );
+  border-color: color-mix(in srgb, var(--slate-negative) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-negative) 9%, var(--slate-surface));
 }
 
 .riskHigh > strong {
-  color: #ff6f79;
+  color: var(--slate-negative);
 }
 
 .riskMedium {
-  border-color: rgba(245, 178, 58, .35);
-  background:
-    linear-gradient(
-      145deg,
-      rgba(245, 178, 58, .055),
-      rgba(5, 13, 20, .94) 65%
-    );
+  border-color: color-mix(in srgb, var(--slate-warning) 48%, transparent);
+  background: color-mix(in srgb, var(--slate-warning) 9%, var(--slate-surface));
 }
 
 .riskMedium > strong {
-  color: #f0bd58;
+  color: var(--slate-warning);
 }
 
 .riskLow {
-  border-color: rgba(75, 202, 155, .3);
+  border-color: color-mix(in srgb, var(--slate-positive) 48%, transparent);
 }
 
 .riskLow > strong {
-  color: #5cd9ad;
+  color: var(--slate-positive);
 }
 
 .nextHighCard > strong {
@@ -110,7 +95,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border-bottom: 1px solid rgba(68, 91, 109, .35);
+  border-bottom: 1px solid var(--slate-line);
 }
 
 .calendarHeader > div:first-child {
@@ -119,14 +104,14 @@
 }
 
 .calendarHeader > div:first-child > span {
-  color: #dfe8ed;
+  color: var(--slate-text);
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: .11em;
+  letter-spacing: .025em;
 }
 
 .calendarHeader > div:first-child > small {
-  color: #667985;
+  color: var(--slate-muted);
   font-size: 12.5px;
 }
 
@@ -145,24 +130,24 @@
 }
 
 .liveDot {
-  background: #46ddb1;
-  box-shadow: 0 0 9px rgba(70, 221, 177, .34);
+  background: var(--slate-positive);
+  box-shadow: none;
 }
 
 .staleDot {
-  background: #e4b252;
+  background: var(--slate-warning);
 }
 
 .sourceStatus span {
-  color: #93a2ab;
+  color: var(--slate-muted);
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
 }
 
 .sourceStatus small {
   grid-column: 2;
-  color: #5d707b;
+  color: var(--slate-muted);
   font-size: 13px;
 }
 
@@ -177,8 +162,8 @@
     auto;
   gap: 14px;
   align-items: end;
-  border-bottom: 1px solid rgba(68, 91, 109, .28);
-  background: rgba(255, 255, 255, .008);
+  border-bottom: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 0.8%, transparent);
 }
 
 .filterGroup {
@@ -187,10 +172,10 @@
 }
 
 .filterGroup > span {
-  color: #667985;
+  color: var(--slate-muted);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
 }
 
 .segmented,
@@ -198,9 +183,9 @@
   min-height: 35px;
   padding: 3px;
   display: grid;
-  border: 1px solid #30414d;
-  border-radius: 7px;
-  background: rgba(6, 14, 20, .78);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--slate-radius);
+  background: var(--slate-surface);
 }
 
 .segmented {
@@ -216,9 +201,9 @@
 .impactFilters button {
   min-width: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--slate-radius);
   cursor: pointer;
-  color: #71838e;
+  color: var(--slate-muted);
   background: transparent;
   font: inherit;
   font-size: 14px;
@@ -234,34 +219,33 @@
 
 .segmented button:hover,
 .impactFilters button:hover {
-  color: #d9e5ea;
+  color: var(--slate-text);
 }
 
 .segmented .selected,
 .impactFilters .selected {
-  color: #dce8ed;
-  background: rgba(48, 208, 248, .075);
-  box-shadow:
-    inset 0 0 0 1px rgba(48, 208, 248, .18);
+  color: var(--slate-text);
+  background: color-mix(in srgb, var(--slate-accent) 7.5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--slate-accent) 48%, transparent);
 }
 
 .refreshButton {
   min-width: 88px;
   min-height: 35px;
-  border: 1px solid rgba(48, 208, 248, .32);
-  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  border-radius: var(--slate-radius);
   cursor: pointer;
-  color: #30d0f8;
-  background: rgba(48, 208, 248, .04);
+  color: var(--slate-accent);
+  background: color-mix(in srgb, var(--slate-accent) 4%, transparent);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: .07em;
+  letter-spacing: .025em;
 }
 
 .refreshButton:hover:not(:disabled) {
-  border-color: rgba(48, 208, 248, .58);
-  background: rgba(48, 208, 248, .07);
+  border-color: color-mix(in srgb, var(--slate-accent) 58%, transparent);
+  background: color-mix(in srgb, var(--slate-accent) 7%, transparent);
 }
 
 .refreshButton:disabled {
@@ -277,21 +261,21 @@
 .impactDots i {
   width: 5px;
   height: 11px;
-  border-radius: 1px;
-  background: rgba(112, 130, 141, .18);
+  border-radius: var(--slate-radius);
+  background: color-mix(in srgb, var(--slate-text) 18%, transparent);
 }
 
 .impactHigh .dotActive {
-  background: #ff525f;
-  box-shadow: 0 0 6px rgba(255, 82, 95, .26);
+  background: var(--slate-negative);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--slate-accent) 48%, transparent);
 }
 
 .impactMedium .dotActive {
-  background: #eeb247;
+  background: var(--slate-warning);
 }
 
 .impactLow .dotActive {
-  background: #65a6c6;
+  background: var(--slate-accent);
 }
 
 .eventGroups {
@@ -311,24 +295,20 @@
 }
 
 .dateDivider > span {
-  color: #a9b7bf;
+  color: var(--slate-muted);
   font-size: 12.5px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
 }
 
 .dateDivider > i {
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(48, 208, 248, .25),
-    rgba(91, 108, 120, .12)
-  );
+  background: color-mix(in srgb, var(--slate-accent) 25%, transparent);
 }
 
 .dateDivider > small {
-  color: #5e717c;
+  color: var(--slate-muted);
   font-size: 13px;
 }
 
@@ -348,11 +328,11 @@
 .eventTableHeader {
   min-height: 30px;
   align-items: center;
-  border-bottom: 1px solid rgba(72, 94, 109, .31);
-  color: #586b77;
+  border-bottom: 1px solid var(--slate-line);
+  color: var(--slate-muted);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .09em;
+  letter-spacing: .025em;
 }
 
 .eventTableHeader span:nth-last-child(-n + 3) {
@@ -360,15 +340,15 @@
 }
 
 .eventList {
-  border-bottom: 1px solid rgba(72, 94, 109, .2);
+  border-bottom: 1px solid var(--slate-line);
 }
 
 .eventRow {
   position: relative;
   min-height: 64px;
   align-items: center;
-  border-top: 1px solid rgba(72, 94, 109, .18);
-  background: rgba(255, 255, 255, .005);
+  border-top: 1px solid var(--slate-line);
+  background: color-mix(in srgb, var(--slate-text) 0.5%, transparent);
 }
 
 .eventRow:first-child {
@@ -382,28 +362,23 @@
   top: 13px;
   bottom: 13px;
   width: 2px;
-  border-radius: 2px;
+  border-radius: var(--slate-radius);
 }
 
 .rowHigh::before {
-  background: #ff525f;
+  background: var(--slate-negative);
 }
 
 .rowMedium::before {
-  background: #eeb247;
+  background: var(--slate-warning);
 }
 
 .rowLow::before {
-  background: #558aa5;
+  background: var(--slate-raised);
 }
 
 .rowActive {
-  background:
-    linear-gradient(
-      90deg,
-      rgba(255, 82, 95, .045),
-      rgba(255, 255, 255, .006) 32%
-    );
+  background: color-mix(in srgb, var(--slate-negative) 9%, var(--slate-surface));
 }
 
 .eventRow > div {
@@ -418,12 +393,12 @@
 }
 
 .timeCell strong {
-  color: #d7e2e7;
+  color: var(--slate-text);
   font-size: 14px;
 }
 
 .timeCell small {
-  color: #ff7a84;
+  color: var(--slate-negative);
   font-size: 13px;
   font-weight: 700;
 }
@@ -435,7 +410,7 @@
 }
 
 .impactCell > span {
-  color: #8fa0aa;
+  color: var(--slate-muted);
   font-size: 12px;
 }
 
@@ -446,7 +421,7 @@
 
 .eventCell strong {
   overflow: hidden;
-  color: #e1e9ed;
+  color: var(--slate-text);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -454,19 +429,19 @@
 }
 
 .eventCell small {
-  color: #60747f;
+  color: var(--slate-muted);
   font-size: 14px;
 }
 
 .valueCell {
-  color: #8797a0;
+  color: var(--slate-muted);
   text-align: right;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
 .actualValue {
-  color: #e6f1f5;
+  color: var(--slate-text);
   font-weight: 700;
 }
 
@@ -477,27 +452,27 @@
   place-items: center;
   align-content: center;
   gap: 8px;
-  color: #60737e;
+  color: var(--slate-muted);
   font-size: 16px;
 }
 
 .errorState strong {
-  color: #ff7883;
+  color: var(--slate-negative);
   font-size: 13px;
-  letter-spacing: .08em;
+  letter-spacing: .025em;
 }
 
 .errorState span {
-  color: #758893;
+  color: var(--slate-muted);
 }
 
 .errorState code {
   margin-top: 5px;
   padding: 7px 9px;
-  border: 1px solid rgba(48, 208, 248, .18);
-  border-radius: 6px;
-  color: #30d0f8;
-  background: rgba(48, 208, 248, .035);
+  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
+  border-radius: var(--slate-radius);
+  color: var(--slate-accent);
+  background: color-mix(in srgb, var(--slate-accent) 3.5%, transparent);
   font-size: 14px;
 }
 

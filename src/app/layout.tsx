@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${leagueSpartan.variable} ${slateInter.variable} ${leagueSpartan.className}`}>
+      <body className={`${leagueSpartan.variable} ${slateInter.variable} ${slateInter.className}`}>
         <RouteShell>{children}</RouteShell>
       </body>
     </html>
