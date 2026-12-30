@@ -16,6 +16,7 @@ export type DeepChartsImportTimeZone =
 export type DeepChartsParsedRow = {
   rowNumber: number;
   rawSymbol: string;
+  // Net P&L reported by the export (legacy ProfitLoss or NetProfitLoss).
   reportedPnl: number | null;
   calculatedGrossPnl: number | null;
   commissionFees: number | null;
@@ -54,6 +55,13 @@ const REQUIRED_HEADERS = {
   profitLoss: ["profitloss", "pnl", "pl", "profitandloss"],
 } as const;
 
+const EXTENDED_HEADERS = {
+  netProfitLoss: ["netprofitloss", "netpnl", "netpl", "netprofitandloss"],
+  commission: ["commission", "commissions", "commissionfees"],
+} as const;
+
+type CsvDelimiter = "," | ";";
+
 function roundMoney(value: number) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
@@ -67,7 +75,7 @@ function normalizeHeader(value: string) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-function parseCsv(text: string) {
+function parseCsv(text: string, delimiter: CsvDelimiter) {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -92,7 +100,7 @@ function parseCsv(text: string) {
 
     if (char === '"') {
       quoted = true;
-    } else if (char === ",") {
+    } else if (char === delimiter) {
       row.push(field);
       field = "";
     } else if (char === "\n") {
@@ -111,16 +119,41 @@ function parseCsv(text: string) {
   return rows;
 }
 
-function parseNumber(raw: string) {
+function detectDelimiter(text: string): CsvDelimiter {
+  const header = text.split(/\r?\n/, 1)[0] ?? "";
+  const score = (delimiter: CsvDelimiter) => {
+    const fields = parseCsv(header, delimiter)[0] ?? [];
+    return Object.values(REQUIRED_HEADERS).filter((aliases) => findColumn(fields, aliases) >= 0).length;
+  };
+  return score(";") > score(",") ? ";" : ",";
+}
+
+function parseNumber(raw: string, delimiter: CsvDelimiter) {
   let value = raw.trim();
   if (!value) return null;
 
   const negativeByParentheses = value.startsWith("(") && value.endsWith(")");
   value = value
     .replace(/[()]/g, "")
-    .replace(/[$€£\s]/g, "")
-    .replace(/,/g, "");
+    .replace(/[$€£\s]/g, "");
 
+  // Semicolon-separated European exports may use a decimal comma.
+  // Comma-delimited legacy exports retain their existing comma grouping.
+  if (delimiter === ";" && value.includes(",")) {
+    if (/^[+-]?\d+,\d+$/.test(value)) {
+      value = value.replace(",", ".");
+    } else if (/^[+-]?\d{1,3}(?:\.\d{3})+,\d+$/.test(value)) {
+      value = value.replace(/\./g, "").replace(",", ".");
+    } else if (/^[+-]?\d{1,3}(?:,\d{3})+\.\d+$/.test(value)) {
+      value = value.replace(/,/g, "");
+    } else {
+      return null;
+    }
+  } else {
+    value = value.replace(/,/g, "");
+  }
+
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) return null;
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return null;
   return negativeByParentheses ? -Math.abs(parsed) : parsed;
@@ -284,8 +317,12 @@ function findColumn(headers: string[], aliases: readonly string[]) {
   return headers.findIndex((header) => normalizedAliases.has(normalizeHeader(header)));
 }
 
-function tradeDirection(quantity: number): TradeDirection {
-  return quantity < 0 ? "SHORT" : "LONG";
+function tradeDirection(quantity: number, extendedExport: boolean): TradeDirection {
+  // The nine-column DeepCharts Strategy Report export records the signed
+  // closing quantity: buy-to-cover (+) closes a short, sell (-) closes a long.
+  // The original seven-column import format uses signed OPENING quantity.
+  const openingQuantity = extendedExport ? -quantity : quantity;
+  return openingQuantity < 0 ? "SHORT" : "LONG";
 }
 
 export function importTradeFingerprint(
@@ -323,7 +360,9 @@ export function parseDeepChartsCsv(
   text: string,
   options: ParseOptions,
 ): DeepChartsParseResult {
-  const csvRows = parseCsv(text);
+  const csvText = text.replace(/^\uFEFF/, "");
+  const delimiter = detectDelimiter(csvText);
+  const csvRows = parseCsv(csvText, delimiter);
   if (csvRows.length === 0) {
     return { rows: [], fatalErrors: ["The CSV file is empty."] };
   }
@@ -352,6 +391,16 @@ export function parseDeepChartsCsv(
     };
   }
 
+  const netColumn = findColumn(headers, EXTENDED_HEADERS.netProfitLoss);
+  const commissionColumn = findColumn(headers, EXTENDED_HEADERS.commission);
+  const extendedExport = netColumn >= 0 && commissionColumn >= 0;
+  if ((netColumn >= 0) !== (commissionColumn >= 0)) {
+    return {
+      rows: [],
+      fatalErrors: ["The extended DeepCharts export must contain both NetProfitLoss and Commission."],
+    };
+  }
+
   const rows: DeepChartsParsedRow[] = [];
 
   for (let index = 1; index < csvRows.length; index += 1) {
@@ -361,26 +410,35 @@ export function parseDeepChartsCsv(
     const rowNumber = index + 1;
     const rawSymbol = csvRow[columns.symbol] ?? "";
     const instrument = instrumentFromSymbol(rawSymbol);
-    const quantity = parseNumber(csvRow[columns.quantity] ?? "");
-    const entryPrice = parseNumber(csvRow[columns.entryPrice] ?? "");
-    const exitPrice = parseNumber(csvRow[columns.exitPrice] ?? "");
-    const reportedPnl = parseNumber(csvRow[columns.profitLoss] ?? "");
+    const quantity = parseNumber(csvRow[columns.quantity] ?? "", delimiter);
+    const entryPrice = parseNumber(csvRow[columns.entryPrice] ?? "", delimiter);
+    const exitPrice = parseNumber(csvRow[columns.exitPrice] ?? "", delimiter);
+    const reportedGross = parseNumber(csvRow[columns.profitLoss] ?? "", delimiter);
+    const reportedPnl = extendedExport
+      ? parseNumber(csvRow[netColumn] ?? "", delimiter)
+      : reportedGross;
+    const reportedCommission = extendedExport
+      ? parseNumber(csvRow[commissionColumn] ?? "", delimiter)
+      : null;
     const openedAt = parseDateTime(csvRow[columns.entryDt] ?? "", options.timeZone);
     const closedAt = parseDateTime(csvRow[columns.exitDt] ?? "", options.timeZone);
     const warnings: string[] = [];
 
     let error: string | null = null;
 
-    if (!instrument) error = `Unsupported symbol "${rawSymbol || "(blank)"}". FFZ currently supports MNQ, MES, NQ and ES.`;
-    else if (quantity == null || !Number.isInteger(quantity) || quantity === 0) error = "Quantity must be a non-zero whole number.";
+    if (extendedExport && csvRow.length !== headers.length) error = "CSV row has a different number of columns from the header.";
+    else if (!instrument) error = `Unsupported symbol "${rawSymbol || "(blank)"}". FFZ currently supports MNQ, MES, NQ and ES.`;
+    else if (quantity == null || !Number.isSafeInteger(quantity) || quantity === 0 || Math.abs(quantity) > 1000) error = "Quantity must be a non-zero whole number with at most 1000 contracts.";
     else if (entryPrice == null || entryPrice <= 0) error = "Entry Price is invalid.";
     else if (exitPrice == null || exitPrice <= 0) error = "Exit Price is invalid.";
     else if (!openedAt) error = "Entry DT is invalid. Check the CSV time-zone setting and file format.";
     else if (!closedAt) error = "Exit DT is invalid. Check the CSV time-zone setting and file format.";
     else if (new Date(closedAt).getTime() < new Date(openedAt).getTime()) error = "Exit DT is before Entry DT.";
-    else if (reportedPnl == null) error = "ProfitLoss is invalid.";
+    else if (reportedGross == null) error = "ProfitLoss is invalid.";
+    else if (extendedExport && reportedPnl == null) error = "NetProfitLoss is invalid.";
+    else if (extendedExport && (reportedCommission == null || reportedCommission < 0)) error = "Commission must be a non-negative number.";
 
-    if (error || !instrument || quantity == null || entryPrice == null || exitPrice == null || !openedAt || !closedAt || reportedPnl == null) {
+    if (error || !instrument || quantity == null || entryPrice == null || exitPrice == null || !openedAt || !closedAt || reportedPnl == null || reportedGross == null || (extendedExport && reportedCommission == null)) {
       rows.push({
         rowNumber,
         rawSymbol,
@@ -395,22 +453,52 @@ export function parseDeepChartsCsv(
     }
 
     const contracts = Math.abs(quantity);
-    const direction = tradeDirection(quantity);
+    const direction = tradeDirection(quantity, extendedExport);
     const sign = direction === "LONG" ? 1 : -1;
     const calculatedGrossPnl = roundMoney(
       (exitPrice - entryPrice) * sign * INSTRUMENTS[instrument].pointValue * contracts,
     );
 
-    const pnlDifference = roundMoney(calculatedGrossPnl - reportedPnl);
     let commissionFees = 0;
 
-    if (pnlDifference > 0.02) {
-      commissionFees = pnlDifference;
-      warnings.push(`FFZ inferred ${pnlDifference.toFixed(2)} in commissions/fees so Journal net P&L matches DeepCharts ProfitLoss.`);
-    } else if (pnlDifference < -0.02) {
-      warnings.push(
-        `DeepCharts ProfitLoss (${reportedPnl.toFixed(2)}) is higher than price-derived gross P&L (${calculatedGrossPnl.toFixed(2)}). FFZ will use 0 fees; review this trade after import.`,
-      );
+    if (extendedExport) {
+      // Validate the export before allowing a write. Never infer commission
+      // from a sign mismatch or silently change the recorded net P&L.
+      commissionFees = roundMoney(reportedCommission ?? 0);
+      const expectedNetPnl = roundMoney(calculatedGrossPnl - commissionFees);
+      const roundedReportedGross = roundMoney(reportedGross);
+      const roundedReportedNet = roundMoney(reportedPnl);
+
+      if (calculatedGrossPnl !== roundedReportedGross) {
+        error = `ProfitLoss (${roundedReportedGross.toFixed(2)}) does not match the price-derived gross P&L (${calculatedGrossPnl.toFixed(2)}). Check the symbol, quantity and export format.`;
+      } else if (expectedNetPnl !== roundedReportedNet) {
+        error = `NetProfitLoss (${roundedReportedNet.toFixed(2)}) does not match gross P&L minus Commission (${expectedNetPnl.toFixed(2)}).`;
+      }
+
+      if (error) {
+        rows.push({
+          rowNumber,
+          rawSymbol,
+          reportedPnl,
+          calculatedGrossPnl,
+          commissionFees,
+          warnings,
+          error,
+          input: null,
+        });
+        continue;
+      }
+    } else {
+      // Legacy seven-column exports report net P&L without a fee column.
+      const pnlDifference = roundMoney(calculatedGrossPnl - reportedPnl);
+      if (pnlDifference > 0.02) {
+        commissionFees = pnlDifference;
+        warnings.push(`FFZ inferred ${pnlDifference.toFixed(2)} in commissions/fees so Journal net P&L matches DeepCharts ProfitLoss.`);
+      } else if (pnlDifference < -0.02) {
+        warnings.push(
+          `DeepCharts ProfitLoss (${reportedPnl.toFixed(2)}) is higher than price-derived gross P&L (${calculatedGrossPnl.toFixed(2)}). FFZ will use 0 fees; review this trade after import.`,
+        );
+      }
     }
 
     const input: TradeEditableInput = {

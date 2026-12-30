@@ -314,7 +314,7 @@ export function DeepChartsImport() {
             <li>Upload the original CSV here and review the preview before importing.</li>
           </ol>
           <p>
-            Expected columns: <b>Symbol</b>, <b>Quantity</b>, <b>Entry DT</b>, <b>Entry Price</b>, <b>Exit DT</b>, <b>Exit Price</b>, <b>ProfitLoss</b>.
+            Both semicolon- and comma-separated exports are supported. The current Trade List includes <b>Symbol</b>, <b>Quantity</b>, <b>Entry DT</b>, <b>Entry Price</b>, <b>Exit DT</b>, <b>Exit Price</b>, <b>ProfitLoss</b>, <b>NetProfitLoss</b> and <b>Commission</b>. Legacy seven-column exports are supported too.
           </p>
         </div>
       </details>
@@ -332,7 +332,7 @@ export function DeepChartsImport() {
             <article><span>READY</span><strong className={styles.positive}>{summary.ready}</strong></article>
             <article><span>DUPLICATES</span><strong>{summary.duplicate}</strong></article>
             <article><span>INVALID</span><strong className={summary.invalid ? styles.negative : ""}>{summary.invalid}</strong></article>
-            <article><span>READY P&amp;L</span><strong className={summary.reportedPnl > 0 ? styles.positive : summary.reportedPnl < 0 ? styles.negative : ""}>{money.format(summary.reportedPnl)}</strong></article>
+            <article><span>READY CSV NET P&amp;L</span><strong className={summary.reportedPnl > 0 ? styles.positive : summary.reportedPnl < 0 ? styles.negative : ""}>{money.format(summary.reportedPnl)}</strong></article>
           </section>
 
           <section className={`${styles.panel} ${styles.previewPanel}`}>
@@ -370,7 +370,9 @@ export function DeepChartsImport() {
                     <th>QTY</th>
                     <th>ENTRY</th>
                     <th>EXIT</th>
-                    <th>P&amp;L</th>
+                    <th>GROSS P&amp;L</th>
+                    <th>FEES</th>
+                    <th>CSV NET P&amp;L</th>
                     <th>NOTE</th>
                   </tr>
                 </thead>
@@ -384,6 +386,8 @@ export function DeepChartsImport() {
                       <td>{row.input?.contracts ?? "—"}</td>
                       <td>{formatDateTime(row.input?.openedAt)}<small>{row.input ? ` @ ${row.input.entryPrice}` : ""}</small></td>
                       <td>{formatDateTime(row.input?.closedAt)}<small>{row.input?.exitPrice != null ? ` @ ${row.input.exitPrice}` : ""}</small></td>
+                      <td>{row.calculatedGrossPnl == null ? "—" : money.format(row.calculatedGrossPnl)}</td>
+                      <td>{row.commissionFees == null ? "—" : money.format(row.commissionFees)}</td>
                       <td className={(row.reportedPnl ?? 0) > 0 ? styles.positive : (row.reportedPnl ?? 0) < 0 ? styles.negative : ""}>{row.reportedPnl == null ? "—" : money.format(row.reportedPnl)}</td>
                       <td>{row.error ?? row.warnings[0] ?? (row.status === "DUPLICATE" ? "Already in Journal or repeated in this CSV." : "Ready to import.")}</td>
                     </tr>
