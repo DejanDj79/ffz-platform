@@ -136,7 +136,7 @@
 .filters {
   padding: 12px 14px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(135px, .85fr)) minmax(220px, 1.3fr) auto;
+  grid-template-columns: repeat(4, minmax(115px, .85fr)) minmax(170px, 1.3fr) auto;
   gap: 9px;
   align-items: center;
   border-bottom: 1px solid var(--slate-line);

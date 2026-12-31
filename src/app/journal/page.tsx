@@ -1,5 +1,6 @@
-import { JournalWorkspace } from "@/components/journal/JournalWorkspace";
+import { Suspense } from "react";
+import { JournalCalendarWorkspace } from "@/components/journal/JournalCalendarWorkspace";
 
 export default function JournalPage() {
-  return <JournalWorkspace />;
+  return <Suspense fallback={<p>Loading Journal…</p>}><JournalCalendarWorkspace /></Suspense>;
 }

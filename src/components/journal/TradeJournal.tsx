@@ -26,6 +26,7 @@ import {
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS_PER_TRADE,
 } from "@/lib/journal/attachments-validation";
+import { accountOptions, calendarTradeDate, matchesCalendarScope } from "@/lib/journal/calendar";
 import { calculateJournalStats } from "@/lib/journal/stats";
 import type {
   JournalInstrument,
@@ -151,7 +152,7 @@ function attachmentLightboxImages(
   }));
 }
 
-export function TradeJournal() {
+export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { initialMonth?: string; initialAccount?: string } = {}) {
   const [trades, setTrades] = useState<TradeApiModel[]>([]);
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [draft, setDraft] = useState<Draft>(blankDraft);
@@ -170,7 +171,8 @@ export function TradeJournal() {
   const [error, setError] = useState<string | null>(null);
   const [filterInstrument, setFilterInstrument] = useState("ALL");
   const [filterOutcome, setFilterOutcome] = useState("ALL");
-  const [filterChallenge, setFilterChallenge] = useState("ALL");
+  const [filterChallenge, setFilterChallenge] = useState(initialAccount);
+  const [filterMonth, setFilterMonth] = useState(initialMonth);
   const [searchQuery, setSearchQuery] = useState("");
 
   async function loadAll() {
@@ -221,14 +223,16 @@ export function TradeJournal() {
     };
   }, [editorOpen, lightbox, viewingTrade]);
 
-  const stats = useMemo(() => calculateJournalStats(trades), [trades]);
+  const scopedTrades = useMemo(() => trades.filter((trade) => matchesCalendarScope(trade, filterMonth, filterChallenge)), [trades, filterMonth, filterChallenge]);
+  const stats = useMemo(() => calculateJournalStats(scopedTrades), [scopedTrades]);
+  const accounts = useMemo(() => accountOptions(challenges, trades), [challenges, trades]);
+  const months = useMemo(() => [...new Set([initialMonth, filterMonth, ...trades.map((trade) => calendarTradeDate(trade)?.slice(0, 7) ?? "")].filter(Boolean))].sort().reverse(), [trades, initialMonth, filterMonth]);
 
   const filteredTrades = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return trades.filter((trade) => {
+    return scopedTrades.filter((trade) => {
       if (filterInstrument !== "ALL" && trade.instrument !== filterInstrument) return false;
       if (filterOutcome !== "ALL" && (trade.outcome ?? "OPEN") !== filterOutcome) return false;
-      if (filterChallenge !== "ALL" && (trade.challengeId ?? "NONE") !== filterChallenge) return false;
       if (query) {
         const haystack = [
           trade.instrument,
@@ -244,7 +248,7 @@ export function TradeJournal() {
       }
       return true;
     });
-  }, [trades, challenges, filterInstrument, filterOutcome, filterChallenge, searchQuery]);
+  }, [scopedTrades, challenges, filterInstrument, filterOutcome, searchQuery]);
 
   const editorImages = useMemo(() => {
     const existing = editingId ? attachmentLightboxImages(editingId, existingAttachments) : [];
@@ -252,7 +256,7 @@ export function TradeJournal() {
     return [...existing, ...queued];
   }, [editingId, existingAttachments, queuedImages]);
 
-  const filtersActive = filterInstrument !== "ALL" || filterOutcome !== "ALL" || filterChallenge !== "ALL" || searchQuery.trim() !== "";
+  const filtersActive = filterMonth !== "" || filterInstrument !== "ALL" || filterOutcome !== "ALL" || filterChallenge !== "ALL" || searchQuery.trim() !== "";
 
   function clearQueuedImages() {
     setQueuedImages((current) => {
@@ -283,6 +287,7 @@ export function TradeJournal() {
     setFilterInstrument("ALL");
     setFilterOutcome("ALL");
     setFilterChallenge("ALL");
+    setFilterMonth("");
     setSearchQuery("");
   }
 
@@ -486,7 +491,7 @@ export function TradeJournal() {
         <article className={styles.statCard}>
           <span>TOTAL TRADES</span>
           <strong>{stats.totalTrades}</strong>
-          <small>{stats.openTrades > 0 ? `${stats.closedTrades} completed · ${stats.openTrades} legacy incomplete` : "Completed Journal history"}</small>
+          <small>{stats.openTrades > 0 ? `${stats.closedTrades} completed · ${stats.openTrades} legacy incomplete` : "Completed trades in selected scope"}</small>
         </article>
       </section>
 
@@ -513,9 +518,14 @@ export function TradeJournal() {
             <option value="ALL">All outcomes</option>
             <option value="WIN">Wins</option><option value="LOSS">Losses</option><option value="BREAKEVEN">Breakeven</option>
           </select>
-          <select value={filterChallenge} onChange={(event) => setFilterChallenge(event.target.value)}>
+          <select aria-label="Trading account" value={filterChallenge} onChange={(event) => setFilterChallenge(event.target.value)}>
             <option value="ALL">All challenges</option><option value="NONE">No challenge</option>
-            {challenges.map((challenge) => <option key={challenge.id} value={challenge.id}>{challenge.name}</option>)}
+            {accounts.map((challenge) => <option key={challenge.id} value={challenge.id}>{challenge.name}</option>)}
+            {filterChallenge !== "ALL" && filterChallenge !== "NONE" && !accounts.some(({ id }) => id === filterChallenge) && <option value={filterChallenge}>Unknown challenge</option>}
+          </select>
+          <select aria-label="Closed month (ET)" value={filterMonth} onChange={(event) => setFilterMonth(event.target.value)}>
+            <option value="">All months</option>
+            {months.map((month) => <option key={month} value={month}>{month} (ET)</option>)}
           </select>
           <input
             className={styles.searchInput}
@@ -534,7 +544,7 @@ export function TradeJournal() {
             <div className={styles.emptyState}>No trades match the current filters.</div>
           ) : (
             <table className={styles.table}>
-              <thead><tr><th>Date</th><th>Instrument</th><th>Side</th><th>Challenge</th><th>Contracts</th><th>Net P&amp;L</th><th>R</th><th>Outcome</th><th /></tr></thead>
+              <thead><tr><th>Opened (local)</th><th>Instrument</th><th>Side</th><th>Challenge</th><th>Contracts</th><th>Net P&amp;L</th><th>R</th><th>Outcome</th><th /></tr></thead>
               <tbody>
                 {filteredTrades.map((trade) => (
                   <tr key={trade.id}>

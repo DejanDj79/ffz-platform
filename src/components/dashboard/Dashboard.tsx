@@ -319,7 +319,7 @@ export function Dashboard() {
 
         <div className={styles.topActions}>
           <Link href="/tools/risk-calculator">CALCULATE RISK</Link>
-          <Link href="/journal">LOG TRADE</Link>
+          <Link href="/journal/trades">LOG TRADE</Link>
         </div>
       </section>
 
