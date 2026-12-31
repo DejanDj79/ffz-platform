@@ -55,7 +55,8 @@ const NAV_ITEMS: NavItem[] = [
     icon: "journal",
     section: "tracking",
     children: [
-      { href: "/journal", label: "Trades" },
+      { href: "/journal", label: "Calendar" },
+      { href: "/journal/trades", label: "Trades" },
       { href: "/journal/review", label: "Trade Review" },
       { href: "/journal/import", label: "CSV Import" },
       { href: "/journal/analytics", label: "Analytics" },
@@ -298,7 +299,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [accountMenuOpen]);
 
   useEffect(() => {
-    if (pathname !== "/journal") return;
+    if (pathname !== "/journal/trades") return;
     if (window.sessionStorage.getItem("ffz:open-log-trade") !== "1") return;
 
     let cancelled = false;
@@ -393,7 +394,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   function logTrade() {
     setAccountMenuOpen(false);
 
-    if (pathname === "/journal") {
+    if (pathname === "/journal/trades") {
       let attempts = 0;
       const tryOpen = () => {
         if (openJournalTradeEditor()) return;
@@ -405,7 +406,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
 
     window.sessionStorage.setItem("ffz:open-log-trade", "1");
-    router.push("/journal");
+    router.push("/journal/trades");
   }
 
   async function logout() {
