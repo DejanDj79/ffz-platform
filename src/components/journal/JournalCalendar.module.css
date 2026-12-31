@@ -82,10 +82,10 @@
 }
 .day { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left; color: var(--slate-text); font: inherit; cursor: pointer; }
 .day.win, .legend .win {
-  background: radial-gradient(ellipse 36% 37% at 67% 44%, rgba(153,201,169,.17) 0%, transparent 100%), radial-gradient(ellipse 72% 82% at 73% 60%, #477863 0%, #365e4e 18%, #25453c 36%, #1b302b 56%, var(--slate-surface) 94%);
+  background: radial-gradient(ellipse 88% 110% at 0% 0%, rgba(173,224,193,.12) 0%, transparent 70%), linear-gradient(to bottom right, #416c59 0%, #2a473d 26%, #1c302b 49%, var(--slate-surface) 85%);
 }
 .day.loss, .legend .loss {
-  background: radial-gradient(ellipse 36% 37% at 67% 44%, rgba(223,154,171,.17) 0%, transparent 100%), radial-gradient(ellipse 72% 82% at 73% 60%, #85505c 0%, #653c49 18%, #452d39 36%, #2c232d 56%, var(--slate-surface) 94%);
+  background: radial-gradient(ellipse 88% 110% at 100% 100%, rgba(231,172,184,.12) 0%, transparent 70%), linear-gradient(to top left, #744652 0%, #52333e 26%, #30232e 49%, var(--slate-surface) 85%);
 }
 .day.flat, .legend .flat {
   background: radial-gradient(ellipse 36% 37% at 67% 44%, rgba(156,177,203,.14) 0%, transparent 100%), radial-gradient(ellipse 72% 82% at 73% 60%, #46586c 0%, #354456 18%, #283443 36%, #1e2835 56%, var(--slate-surface) 94%);
