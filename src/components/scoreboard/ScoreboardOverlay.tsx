@@ -350,7 +350,7 @@ function PremiereBoard({ data }: { data: PublicScoreboardData }) {
         </section>
 
         <footer className={styles.boardFooter}>
-          <span>DISCIPLINE · RULES · CONSISTENCY</span>
+          <span>TRADES · P&L · PROGRESS</span>
           <strong>ONE TRADE AT A TIME.</strong>
           <span>FUTURES FROM ZERO</span>
         </footer>

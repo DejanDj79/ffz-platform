@@ -8,8 +8,6 @@ import {
   type WeeklyReviewBreakdownRow,
 } from "@/lib/journal/weekly-review";
 import type { TradeApiModel } from "@/lib/journal/types";
-import { BehaviorSignalsPanel } from "./BehaviorSignalsPanel";
-import { NextWeekFocusPanel } from "./NextWeekFocusPanel";
 import { WeeklyReviewEpisodeHandoff } from "./WeeklyReviewEpisodeHandoff";
 import styles from "./WeeklyReview.module.css";
 
@@ -192,7 +190,7 @@ export function WeeklyReview({ creatorMode = false }: { creatorMode?: boolean })
   );
 
   const currentWeek = isSameWeek(anchor, new Date());
-  const score = review.ffzScore.value;
+  const notedTrades = review.closedTrades.filter((trade) => trade.notes?.trim());
 
   if (loading) {
     return <div className={styles.state}>Loading weekly trading review…</div>;
@@ -211,7 +209,7 @@ export function WeeklyReview({ creatorMode = false }: { creatorMode?: boolean })
           <span>WEEKLY REVIEW</span>
           <strong>{review.label}</strong>
           <div className={styles.weekMeta}>
-            <small>Performance, risk, discipline and behavior in one weekly retrospective.</small>
+            <small>Realized trading results across all accounts.</small>
             <b>{review.tradeCount} closed {review.tradeCount === 1 ? "trade" : "trades"}</b>
           </div>
         </div>
@@ -235,9 +233,8 @@ export function WeeklyReview({ creatorMode = false }: { creatorMode?: boolean })
           <strong className={toneClass(review.netPnl)}>{signedMoney(review.netPnl)}</strong>
         </div>
         <div className={styles.metric}>
-          <span>FFZ SCORE</span>
-          <strong>{score == null ? "—" : score}</strong>
-          <small>{review.ffzScore.status === "PRELIMINARY" ? "PRELIMINARY" : review.ffzScore.status === "ESTABLISHED" ? "ESTABLISHED" : "NO DATA"}</small>
+          <span>CLOSED TRADES</span>
+          <strong>{review.tradeCount}</strong>
         </div>
         <div className={styles.metric}>
           <span>PROFIT FACTOR</span>
@@ -290,93 +287,27 @@ export function WeeklyReview({ creatorMode = false }: { creatorMode?: boolean })
         </article>
       </section>
 
-      <BehaviorSignalsPanel trades={review.closedTrades} />
-
-      <section className={styles.behaviorGrid}>
-        <BreakdownPanel
-          title="EXECUTION"
-          subtitle="On-plan discipline versus deviations"
-          rows={review.execution}
-        />
-        <BreakdownPanel
-          title="MINDSET"
-          subtitle="Only explicitly reviewed mindset tags"
-          rows={review.mindset}
-        />
-        <BreakdownPanel
-          title="TRADE ORIGIN"
-          subtitle="FFZ planned trades versus other origins"
-          rows={review.origin}
-        />
+      <section className={styles.lowerGrid}>
+        <BreakdownPanel title="INSTRUMENTS" subtitle="Results by traded contract" rows={review.instruments} />
+        <BreakdownPanel title="SETUPS" subtitle="Results by recorded setup" rows={review.setups} />
       </section>
 
-      <section className={styles.lowerGrid}>
-        <article className={styles.panel}>
-          <header className={styles.panelHeader}>
-            <div>
-              <span>POST-LOSS BEHAVIOR</span>
-              <small>The immediate same-day trade after a losing trade</small>
-            </div>
-          </header>
-          <div className={styles.postLossMetrics}>
-            <div>
-              <span>FOLLOW-UPS</span>
-              <strong>{review.postLoss.followUps}</strong>
-              <small>{review.postLoss.losses} losses total</small>
-            </div>
-            <div>
-              <span>NEXT-TRADE AVG</span>
-              <strong className={toneClass(review.postLoss.averageNextPnl)}>
-                {review.postLoss.averageNextPnl == null ? "—" : signedMoney(review.postLoss.averageNextPnl)}
-              </strong>
-              <small>realized net P&amp;L</small>
-            </div>
-            <div>
-              <span>NEXT-TRADE WIN RATE</span>
-              <strong>{review.postLoss.followUpWinRate == null ? "—" : `${number.format(review.postLoss.followUpWinRate)}%`}</strong>
-              <small>same-day follow-ups</small>
-            </div>
-            <div>
-              <span>AVG RE-ENTRY TIME</span>
-              <strong>{review.postLoss.averageMinutesToNextTrade == null ? "—" : `${number.format(review.postLoss.averageMinutesToNextTrade)}m`}</strong>
-              <small>from prior loss close</small>
-            </div>
-            <div>
-              <span>RAPID RE-ENTRY</span>
-              <strong className={review.postLoss.rapidReEntries > 0 ? styles.warningText : styles.neutral}>{review.postLoss.rapidReEntries}</strong>
-              <small>opened within 15m</small>
-            </div>
-            <div>
-              <span>EXECUTION ISSUES</span>
-              <strong className={review.postLoss.deviatedOrUnplanned > 0 ? styles.warningText : styles.neutral}>{review.postLoss.deviatedOrUnplanned}</strong>
-              <small>Deviated / Unplanned follow-ups</small>
-            </div>
-          </div>
-        </article>
-
-        <article className={`${styles.panel} ${styles.findingsPanel}`}>
-          <header className={styles.panelHeader}>
-            <div>
-              <span>WEEKLY FINDINGS</span>
-              <small>Deterministic observations from your actual journal data</small>
-            </div>
-          </header>
-          <div className={styles.findings}>
-            {review.findings.map((finding, index) => (
-              <div key={`${finding.text}-${index}`} className={`${styles.finding} ${styles[finding.tone]}`}>
-                <i />
-                <p>{finding.text}</p>
+      <article className={styles.panel}>
+        <header className={styles.panelHeader}>
+          <div><span>TRADE NOTES</span><small>Optional notes recorded during the selected week</small></div>
+        </header>
+        {notedTrades.length === 0 ? <div className={styles.panelEmpty}>No notes recorded for this week.</div> : (
+          <div className={styles.breakdownRows}>
+            {notedTrades.map((trade) => (
+              <div key={trade.id} className={styles.tradeNote}>
+                <a href={`/journal/review?trade=${encodeURIComponent(trade.id)}`}>{trade.instrument} · {trade.direction} · {signedMoney(trade.netPnl ?? 0)}</a>
+                <p>{trade.notes}</p>
               </div>
             ))}
           </div>
-        </article>
-      </section>
-
-      <NextWeekFocusPanel
-        selectedWeekStart={review.start}
-        selectedWeekEnd={review.end}
-      />
-
+        )}
+      </article>
+      
       {creatorMode && (
         <WeeklyReviewEpisodeHandoff
           key={review.start.toISOString()}

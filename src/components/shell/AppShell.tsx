@@ -38,10 +38,6 @@ const NAV_ITEMS: NavItem[] = [
     label: "Risk Calculator",
     icon: "calc",
     section: "workspace",
-    children: [
-      { href: "/tools/risk-calculator", label: "Calculator" },
-      { href: "/tools/trading-guardrails", label: "Trading Guardrails" },
-    ],
   },
   {
     href: "/challenges",
@@ -84,7 +80,7 @@ const PAGE_META: Array<{
   {
     match: (pathname) => pathname.startsWith("/trading-desk"),
     title: "Daily Trading Desk",
-    subtitle: "Plan the session, enforce risk and review execution.",
+    subtitle: "Today's trading results, account progress and economic news.",
     icon: "desk",
   },
   {
@@ -97,12 +93,6 @@ const PAGE_META: Array<{
     match: (pathname) => pathname.startsWith("/tools/risk-calculator"),
     title: "Risk Calculator",
     subtitle: "Position sizing for futures and prop challenges.",
-    icon: "calc",
-  },
-  {
-    match: (pathname) => pathname.startsWith("/tools/trading-guardrails"),
-    title: "Trading Guardrails",
-    subtitle: "Personal trading limits and news lockout rules.",
     icon: "calc",
   },
   {
@@ -138,7 +128,7 @@ const PAGE_META: Array<{
   {
     match: (pathname) => pathname.startsWith("/weekly-review"),
     title: "Weekly Review",
-    subtitle: "Turn weekly performance and behavior into actionable trading lessons.",
+    subtitle: "Review weekly trading results and performance.",
     icon: "review",
   },
   {

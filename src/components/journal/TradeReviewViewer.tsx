@@ -4,16 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchChallenges } from "@/lib/challenges/api-client";
 import type { Challenge } from "@/lib/challenges/types";
 import {
-  EXECUTION_REVIEW_OPTIONS,
-  MINDSET_REVIEW_OPTIONS,
-  readDisciplineReview,
-} from "@/lib/journal/discipline";
-import {
   fetchTradeAttachments,
   fetchTrades,
   tradeAttachmentImageUrl,
+  updateTradeViaApi,
 } from "@/lib/journal/api-client";
-import { STARTED_FROM_PLAN_TAG } from "@/lib/journal/planned";
 import {
   selectTradeReviewTrades,
   tradeDurationMs,
@@ -30,9 +25,9 @@ import presentationStyles from "./TradeReviewPresentation.module.css";
 import tabStyles from "./TradeReviewTabs.module.css";
 import styles from "./TradeReviewViewer.module.css";
 
-type ReviewTab = "DETAILS" | "DISCIPLINE" | "ATTACHMENTS" | "NOTES";
+type ReviewTab = "DETAILS" | "ATTACHMENTS" | "NOTES";
 
-const REVIEW_TABS: ReviewTab[] = ["DETAILS", "DISCIPLINE", "ATTACHMENTS", "NOTES"];
+const REVIEW_TABS: ReviewTab[] = ["DETAILS", "ATTACHMENTS", "NOTES"];
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -71,14 +66,6 @@ function formatDuration(trade: TradeApiModel) {
   return `${Math.max(1, Math.round(duration / 1000))}s`;
 }
 
-function optionLabel<T extends readonly { value: string; label: string }[]>(
-  options: T,
-  value: string | null,
-) {
-  if (!value) return "Not reviewed";
-  return options.find((option) => option.value === value)?.label ?? value;
-}
-
 function challengeLabel(challengeId: string | null, challenges: Challenge[]) {
   if (!challengeId) return "No challenge";
   return challenges.find((challenge) => challenge.id === challengeId)?.name ?? "Unknown challenge";
@@ -108,6 +95,35 @@ function isKeyboardControlTarget(target: EventTarget | null) {
     ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName) ||
     target.closest("[contenteditable='true']") != null
   );
+}
+
+function TradeNoteEditor({ trade, onSaved }: { trade: TradeApiModel; onSaved: (trade: TradeApiModel) => void }) {
+  const [note, setNote] = useState(trade.notes ?? "");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function save() {
+    setSaving(true);
+    setMessage("");
+    setError("");
+    try {
+      const updated = await updateTradeViaApi(trade.id, { notes: note.trim() || null });
+      onSaved(updated);
+      setNote(updated.notes ?? "");
+      setMessage("Note saved.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save note.");
+    } finally { setSaving(false); }
+  }
+
+  return <div className={styles.noteEditor}>
+    <label htmlFor="trade-review-note">Trade note (optional)</label>
+    <textarea id="trade-review-note" value={note} rows={6} maxLength={10000} onChange={(event) => { setNote(event.target.value); setMessage(""); }} disabled={saving} placeholder="Add a note about this trade…" />
+    <button type="button" disabled={saving || note.trim() === (trade.notes ?? "")} onClick={() => void save()}>{saving ? "Saving…" : "Save note"}</button>
+    {message && <small role="status">{message}</small>}
+    {error && <small role="alert">{error}</small>}
+  </div>;
 }
 
 export function TradeReviewViewer() {
@@ -480,41 +496,6 @@ export function TradeReviewViewer() {
                   </div>
                 )}
 
-                {activeTab === "DISCIPLINE" && (() => {
-                  const review = readDisciplineReview(trade.tags);
-                  const userTags = trade.tags.filter((tag) => !tag.startsWith("FFZ:"));
-
-                  return (
-                    <div className={styles.reviewBody}>
-                      <div className={styles.reviewCards}>
-                        <div>
-                          <span>EXECUTION</span>
-                          <strong>{optionLabel(EXECUTION_REVIEW_OPTIONS, review.execution)}</strong>
-                        </div>
-                        <div>
-                          <span>MINDSET</span>
-                          <strong>{optionLabel(MINDSET_REVIEW_OPTIONS, review.mindset)}</strong>
-                        </div>
-                        <div>
-                          <span>TRADE ORIGIN</span>
-                          <strong>{trade.tags.includes(STARTED_FROM_PLAN_TAG) ? "FFZ planned" : "Not started from plan"}</strong>
-                        </div>
-                      </div>
-
-                      <div className={styles.tagSection}>
-                        <span>TAGS</span>
-                        {userTags.length > 0 ? (
-                          <div className={styles.tags}>
-                            {userTags.map((tag) => <em key={tag}>{tag}</em>)}
-                          </div>
-                        ) : (
-                          <small>No user tags on this trade.</small>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })()}
-
                 {activeTab === "ATTACHMENTS" && (
                   <div className={styles.attachmentsTab}>
                     {attachmentsLoading ? (
@@ -543,13 +524,8 @@ export function TradeReviewViewer() {
                 )}
 
                 {activeTab === "NOTES" && (
-                  <div className={styles.notes}>
-                    {trade.notes ? (
-                      <p>{trade.notes}</p>
-                    ) : (
-                      <div className={styles.tabEmpty}>No notes saved for this trade.</div>
-                    )}
-                  </div>
+                  <TradeNoteEditor key={trade.id} trade={trade}
+                    onSaved={(updated) => setAllTrades((current) => current.map((item) => item.id === updated.id ? updated : item))} />
                 )}
               </div>
             </aside>

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ALL_ACCOUNTS, validCalendarMonth } from "@/lib/journal/calendar";
-import { DisciplineReviewPanel } from "./DisciplineReviewPanel";
 import { PlannedTradesPanel } from "./PlannedTradesPanel";
 import { TradeJournal } from "./TradeJournal";
 import styles from "./JournalWorkspace.module.css";
@@ -23,7 +22,6 @@ export function JournalWorkspace() {
         <PlannedTradesPanel
           onTradeCompleted={() => setJournalVersion((current) => current + 1)}
         />
-        <DisciplineReviewPanel key={`discipline-${journalVersion}`} />
       </div>
     </>
   );

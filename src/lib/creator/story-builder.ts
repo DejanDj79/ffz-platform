@@ -1,7 +1,5 @@
-import { calculateWeeklyBehaviorSignals } from "@/lib/journal/behavior-signals";
 import { listTrades } from "@/lib/journal/repository";
 import type { TradeApiModel } from "@/lib/journal/types";
-import { getTradingGuardrailSettings } from "@/lib/trading/guardrails-repository";
 import type { CreatorStorySuggestion } from "./episodes-types";
 import type { EpisodeBuilderFilters } from "./episode-builder";
 
@@ -112,10 +110,11 @@ export async function buildCreatorStorySuggestions(
   userId: string,
   filters: EpisodeBuilderFilters,
 ): Promise<CreatorStorySuggestion[]> {
-  const [allTrades, guardrails] = await Promise.all([
-    listTrades(userId),
-    getTradingGuardrailSettings(userId),
-  ]);
+  const allTrades = await listTrades(userId);
+  return createTradeStories(allTrades, filters);
+}
+
+export function createTradeStories(allTrades: TradeApiModel[], filters: EpisodeBuilderFilters): CreatorStorySuggestion[] {
 
   const trades = allTrades.filter((trade) => {
     if (trade.status !== "CLOSED") return false;
@@ -127,12 +126,12 @@ export async function buildCreatorStorySuggestions(
   if (trades.length === 0) {
     return [{
       id: "no-trades-reset",
-      title: "No trades this period — and why that can still be progress",
+      title: "No closed trades this period",
       why: "There are no closed trades in this episode period, so forcing a performance story would be artificial. A reset, preparation or process episode is more honest and useful.",
       keyMoments: [
         "Explain why there were no trades instead of hiding the quiet period.",
-        "Show what you reviewed, prepared or deliberately avoided.",
-        "End with the specific condition you want to see before the next trade.",
+        "Show any market context or preparation that you recorded.",
+        "Describe the next period you plan to review.",
       ],
       featuredTradeIds: [],
       tone: "PROCESS",
@@ -142,49 +141,10 @@ export async function buildCreatorStorySuggestions(
   }
 
   const netPnl = trades.reduce((sum, trade) => sum + (trade.netPnl ?? 0), 0);
-  const signals = calculateWeeklyBehaviorSignals(trades, guardrails);
-  const activeSignals = signals.filter(
-    (signal) => (signal.tone === "warning" || signal.tone === "watch") && signal.events.length > 0,
-  );
   const ranked = rankedTrades(trades);
   const best = ranked[0] ?? null;
   const worst = ranked.length > 1 ? ranked[ranked.length - 1] : null;
   const stories: RankedStory[] = [];
-
-  if (activeSignals.length > 0) {
-    const priority = activeSignals.find((signal) => signal.key === "PLAN_BREAKDOWN")
-      ?? activeSignals.find((signal) => signal.key === "MINDSET_SHIFT")
-      ?? activeSignals.find((signal) => signal.key === "RISK_ESCALATION")
-      ?? activeSignals.find((signal) => signal.key === "RAPID_REENTRY")
-      ?? activeSignals[0];
-    const signalTradeIds = uniqueIds(
-      activeSignals.flatMap((signal) => signal.events.flatMap((event) => event.trades.map((trade) => trade.id))),
-    );
-    const eventCount = activeSignals.reduce((sum, signal) => sum + signal.events.length, 0);
-    const warningBonus = priority.tone === "warning" ? 5 : 0;
-    const score = Math.min(98, 78 + Math.min(15, eventCount * 3) + warningBonus);
-
-    stories.push({
-      id: "discipline-under-pressure",
-      title: netPnl >= 0
-        ? "I made money, but my discipline was the real story"
-        : "The loss was not the biggest problem — my discipline was",
-      why: `${priority.label} was detected in this period. The episode has a stronger story if the result is the context and the behavior under pressure is the main lesson.`,
-      keyMoments: [
-        priority.summary,
-        ...activeSignals
-          .filter((signal) => signal.key !== priority.key)
-          .slice(0, 2)
-          .map((signal) => signal.summary),
-        netPnl >= 0
-          ? `The period still finished ${money(netPnl)}, which makes the discipline warning more important rather than less important.`
-          : `The period finished ${money(netPnl)}, giving you a concrete result to connect with the behavior review.`,
-      ],
-      featuredTradeIds: signalTradeIds,
-      tone: "DISCIPLINE",
-      score,
-    });
-  }
 
   if (best && (best.netPnl ?? 0) > 0 && netPnl > 0 && netPnl - (best.netPnl ?? 0) <= 0) {
     stories.push({
@@ -202,37 +162,20 @@ export async function buildCreatorStorySuggestions(
     });
   }
 
-  if (activeSignals.length === 0) {
-    if (netPnl < 0) {
-      stories.push({
-        id: "clean-red-period",
-        title: "I followed the process and still finished red",
-        why: "No defined behavior warning was detected, yet the period lost money. That is a strong beginner-trading lesson: a red result does not automatically mean the process was wrong.",
-        keyMoments: [
-          `Period result: ${money(netPnl)} across ${trades.length} closed trades.`,
-          worst ? `Largest losing trade: ${worst.instrument} ${worst.direction} for ${money(worst.netPnl ?? 0)}.` : "Review the losing trades without inventing a discipline problem that the journal does not support.",
-          "Separate execution quality from short-term outcome and define what should remain unchanged next period.",
-        ],
-        featuredTradeIds: uniqueIds([...(worst ? [worst.id] : []), ...(best ? [best.id] : [])]),
-        tone: "PROCESS",
-        score: 76,
-      });
-    } else {
-      stories.push({
-        id: "process-green-period",
-        title: "A green period without forcing trades — what actually worked",
-        why: "The period finished positive without a detected behavior warning. This gives you a process-focused story that does not need exaggerated drama.",
-        keyMoments: [
-          `Period result: ${money(netPnl)} across ${trades.length} closed trades.`,
-          best ? `Best trade: ${best.instrument} ${best.direction} for ${money(best.netPnl ?? 0)}.` : "Review the strongest execution of the period.",
-          "Identify which parts of the process are repeatable and should carry into the next episode.",
-        ],
-        featuredTradeIds: uniqueIds([...(best ? [best.id] : []), ...(worst ? [worst.id] : [])]),
-        tone: "PROCESS",
-        score: 74,
-      });
-    }
-  }
+  stories.push({
+    id: "period-results",
+    title: `Trading results: ${money(netPnl)} across ${trades.length} closed trades`,
+    why: "Compare recorded results and chart examples without inferring process quality or motivation from the outcome.",
+    keyMoments: [
+      `Period result: ${money(netPnl)} across ${trades.length} closed trades.`,
+      ...(best ? [`Highest P&L trade: ${best.instrument} ${best.direction} for ${money(best.netPnl ?? 0)}.`] : []),
+      ...(worst ? [`Lowest P&L trade: ${worst.instrument} ${worst.direction} for ${money(worst.netPnl ?? 0)}.`] : []),
+      "Review entry and exit details alongside any recorded trade notes.",
+    ],
+    featuredTradeIds: uniqueIds([...(best ? [best.id] : []), ...(worst ? [worst.id] : [])]),
+    tone: "PROCESS",
+    score: 76,
+  });
 
   const setup = setupStory(trades, netPnl);
   if (setup) stories.push(setup);

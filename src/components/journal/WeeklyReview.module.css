@@ -527,3 +527,12 @@
     padding: 11px;
   }
 }
+
+.tradeNote {
+  min-width: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tradeNote:last-child { border-bottom: 0; }
+.tradeNote a { color: var(--text); font-weight: 600; }
+.tradeNote p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
