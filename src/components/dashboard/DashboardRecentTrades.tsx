@@ -3,11 +3,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Challenge } from "@/lib/challenges/types";
-import {
-  EXECUTION_REVIEW_OPTIONS,
-  MINDSET_REVIEW_OPTIONS,
-  readDisciplineReview,
-} from "@/lib/journal/discipline";
 import type { TradeApiModel } from "@/lib/journal/types";
 import styles from "./DashboardRecentTrades.module.css";
 
@@ -63,14 +58,6 @@ function dayKey(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
-function optionLabel<T extends readonly { value: string; label: string }[]>(
-  options: T,
-  value: string | null,
-) {
-  if (!value) return "Not reviewed";
-  return options.find((option) => option.value === value)?.label ?? value;
 }
 
 function DayPnlChart({
@@ -234,7 +221,6 @@ function TradeModal({
   challenges: Challenge[];
   onClose: () => void;
 }) {
-  const review = readDisciplineReview(trade.tags);
   const challenge = challenges.find((item) => item.id === trade.challengeId) ?? null;
 
   useEffect(() => {
@@ -281,8 +267,6 @@ function TradeModal({
               <div><span>COMMISSIONS</span><strong>{money.format(trade.commissionFees)}</strong></div>
               <div><span>CONTRACTS</span><strong>{trade.contracts}</strong></div>
               <div><span>OUTCOME</span><strong>{trade.outcome ?? "—"}</strong></div>
-              <div><span>EXECUTION</span><strong>{optionLabel(EXECUTION_REVIEW_OPTIONS, review.execution)}</strong></div>
-              <div><span>MINDSET</span><strong>{optionLabel(MINDSET_REVIEW_OPTIONS, review.mindset)}</strong></div>
             </div>
 
             <div className={styles.summaryWideRows}>

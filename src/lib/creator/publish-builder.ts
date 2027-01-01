@@ -75,13 +75,7 @@ function buildTitleIdeas(episode: CreatorEpisodeApiModel, snapshot: EpisodeSnaps
   const result = money(snapshot.netPnl);
   const tradeSummary = `${snapshot.tradeCount} ${snapshot.tradeCount === 1 ? "Trade" : "Trades"}, ${snapshot.losses} ${snapshot.losses === 1 ? "Loss" : "Losses"}`;
 
-  if (/discipline|post-loss|after.*loss/i.test(story)) {
-    return unique([
-      trimTitle(`I Finished ${result} — But the Bigger Problem Was My Discipline`),
-      trimTitle(`${tradeSummary} — What My Trading Journal Exposed`),
-      trimTitle(`What Happened After My Losses | Futures From Zero`),
-    ]);
-  }
+
 
   if (/one trade|carried|headline result/i.test(story)) {
     return unique([
@@ -108,9 +102,7 @@ function buildTitleIdeas(episode: CreatorEpisodeApiModel, snapshot: EpisodeSnaps
 
 function buildThumbnailIdeas(episode: CreatorEpisodeApiModel, snapshot: EpisodeSnapshot) {
   const story = episode.storyAngle?.toLowerCase() ?? "";
-  if (story.includes("discipline")) {
-    return ["DISCIPLINE BROKE", "AFTER THE LOSS", `${money(snapshot.netPnl)} PERIOD`];
-  }
+
   if (story.includes("one trade") || story.includes("carried")) {
     return ["ONE TRADE SAVED IT", "GOOD WEEK?", "THE P&L LIED"];
   }

@@ -27,6 +27,7 @@ import {
   MAX_ATTACHMENTS_PER_TRADE,
 } from "@/lib/journal/attachments-validation";
 import { accountOptions, calendarTradeDate, matchesCalendarScope } from "@/lib/journal/calendar";
+import { mergeUserTradeTags, userTradeTags } from "@/lib/journal/user-tags";
 import { calculateJournalStats } from "@/lib/journal/stats";
 import type {
   JournalInstrument,
@@ -131,7 +132,7 @@ function tradeToDraft(trade: TradeApiModel): Draft {
     contracts: String(trade.contracts),
     commissionFees: String(trade.commissionFees),
     setup: trade.setup ?? "",
-    tags: trade.tags.join(", "),
+    tags: userTradeTags(trade.tags).join(", "),
     notes: trade.notes ?? "",
   };
 }
@@ -240,7 +241,7 @@ export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { in
           trade.status,
           trade.outcome ?? "",
           trade.setup ?? "",
-          trade.tags.join(" "),
+          userTradeTags(trade.tags).join(" "),
           trade.notes ?? "",
           challengeLabel(trade.challengeId, challenges),
         ].join(" ").toLowerCase();
@@ -337,7 +338,7 @@ export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { in
       contracts,
       commissionFees: parseNonNegativeNumber(draft.commissionFees || "0", "Commission & Fees"),
       setup: draft.setup.trim() || null,
-      tags: draft.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+      tags: mergeUserTradeTags(trades.find((trade) => trade.id === editingId)?.tags ?? [], draft.tags.split(",").map((tag) => tag.trim()).filter(Boolean)),
       notes: draft.notes.trim() || null,
     };
   }
@@ -635,7 +636,7 @@ export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { in
                   <div className={styles.formGrid}>
                     <label className={styles.fieldWide}><span>Setup</span><input value={draft.setup} onChange={(event) => setDraft((current) => ({ ...current, setup: event.target.value }))} placeholder="e.g. Opening range breakout" maxLength={120} /></label>
                     <label className={styles.fieldWide}><span>Tags</span><input value={draft.tags} onChange={(event) => setDraft((current) => ({ ...current, tags: event.target.value }))} placeholder="scalp, A+, trend" /></label>
-                    <label className={styles.fieldWide}><span>Notes</span><textarea value={draft.notes} onChange={(event) => setDraft((current) => ({ ...current, notes: event.target.value }))} rows={4} placeholder="What did you see? What was done well? What would you change?" /></label>
+                    <label className={styles.fieldWide}><span>Notes</span><textarea value={draft.notes} onChange={(event) => setDraft((current) => ({ ...current, notes: event.target.value }))} rows={4} placeholder="Optional notes about this trade." /></label>
                   </div>
                 </section>
 
@@ -703,10 +704,10 @@ export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { in
                 <Detail label="Outcome" value={viewingTrade.status === "OPEN" ? "INCOMPLETE" : viewingTrade.outcome ?? "—"} />
               </section>
 
-              {(viewingTrade.setup || viewingTrade.tags.length > 0 || viewingTrade.notes) && (
+              {(viewingTrade.setup || userTradeTags(viewingTrade.tags).length > 0 || viewingTrade.notes) && (
                 <section className={styles.tradeNarrative}>
                   {viewingTrade.setup && <div><span>SETUP</span><p>{viewingTrade.setup}</p></div>}
-                  {viewingTrade.tags.length > 0 && <div><span>TAGS</span><p>{viewingTrade.tags.join(", ")}</p></div>}
+                  {userTradeTags(viewingTrade.tags).length > 0 && <div><span>TAGS</span><p>{userTradeTags(viewingTrade.tags).join(", ")}</p></div>}
                   {viewingTrade.notes && <div><span>NOTES</span><p>{viewingTrade.notes}</p></div>}
                 </section>
               )}

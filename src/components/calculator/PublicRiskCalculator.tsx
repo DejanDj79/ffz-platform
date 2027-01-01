@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, ReactNode, useMemo, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
 import { INSTRUMENTS } from "@/lib/trading/instruments";
 import { calculatePositionSize } from "@/lib/trading/position-size";
-import { evaluateTradeVerdict } from "@/lib/trading/trade-verdict";
+import { evaluateSizingCheck } from "@/lib/trading/sizing-check";
 import type { AccountType, InstrumentCode, PositionSizeResult } from "@/lib/trading/types";
 
 const money = new Intl.NumberFormat("en-US", {
@@ -104,14 +104,16 @@ export function PublicRiskCalculator() {
   const [maxRisk, setMaxRisk] = useState("100");
   const [commissionAndFees, setCommissionAndFees] = useState("0");
   const [slippageBufferTicks, setSlippageBufferTicks] = useState("0");
-  const [remainingDrawdown, setRemainingDrawdown] = useState("1450");
-  const [remainingDailyLoss, setRemainingDailyLoss] = useState("225");
-  const [currentBalance, setCurrentBalance] = useState("10250");
+  const [remainingDrawdown, setRemainingDrawdown] = useState("");
+  const [remainingDailyLoss, setRemainingDailyLoss] = useState("");
+  const [currentBalance, setCurrentBalance] = useState("");
   const [result, setResult] = useState<PositionSizeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const spec = useMemo(() => INSTRUMENTS[instrument], [instrument]);
   const contractType = instrument === "MNQ" || instrument === "MES" ? "MICRO" : "MINI";
+
+  useEffect(() => { setResult(null); }, [accountType, instrument, entry, stop, target, maxRisk, commissionAndFees, slippageBufferTicks, remainingDrawdown, remainingDailyLoss]);
 
   function calculate(event?: FormEvent) {
     event?.preventDefault();
@@ -155,63 +157,22 @@ export function PublicRiskCalculator() {
     setMaxRisk("100");
     setCommissionAndFees("0");
     setSlippageBufferTicks("0");
-    setRemainingDrawdown("1450");
-    setRemainingDailyLoss("225");
-    setCurrentBalance("10250");
+    setRemainingDrawdown("");
+    setRemainingDailyLoss("");
+    setCurrentBalance("");
     setResult(null);
     setError(null);
   }
 
-  const display = result ?? {
-    stopDistancePoints: 20,
-    stopDistanceTicks: 80,
-    riskPerContract: 40,
-    maxContracts: 2,
-    actualRisk: 80,
-    rewardRiskRatio: 2,
-    drawdownUsagePct: 5.5,
-    dailyLossUsagePct: 35.56,
-    direction: "LONG",
-    riskLevel: "MODERATE",
-    effectiveRiskBudget: 100,
-    unusedRiskBudget: 20,
-    marketRiskPerContract: 40,
-    commissionAndFeesPerContract: 0,
-    slippageBufferTicks: 0,
-    slippageBufferPerContract: 0,
-    totalCostBufferPerContract: 0,
-    rewardDistancePoints: 40,
-    warnings: [],
-  } as PositionSizeResult;
+  const display = result;
 
   const parsedRemainingDailyLoss = parsePositive(remainingDailyLoss);
-  const remainingDailyAfterLoss = accountType === "PROP" && parsedRemainingDailyLoss != null
+  const remainingDailyAfterLoss = display && accountType === "PROP" && parsedRemainingDailyLoss != null
     ? Math.max(0, parsedRemainingDailyLoss - display.actualRisk)
     : null;
 
-  const healthStatus = accountType === "PROP" ? display.riskLevel : "N/A";
-  const healthClassName = healthStatus === "N/A" ? "na" : healthStatus.toLowerCase();
-  const healthLabel = healthStatus === "LOW" ? "SAFE" : healthStatus === "MODERATE" ? "CAUTION" : healthStatus === "HIGH" ? "HIGH RISK" : "—";
-  const healthReason = accountType !== "PROP"
-    ? "Challenge Health is available for Prop accounts with remaining drawdown."
-    : display.drawdownUsagePct == null
-      ? "Enter remaining drawdown to classify this setup."
-      : healthStatus === "LOW"
-        ? `This trade uses ${display.drawdownUsagePct}% of remaining drawdown. LOW is 5% or less.`
-        : healthStatus === "MODERATE"
-          ? `This trade uses ${display.drawdownUsagePct}% of remaining drawdown. CAUTION appears above 5% and up to 10%.`
-          : `This trade uses ${display.drawdownUsagePct}% of remaining drawdown. HIGH RISK appears above 10%.`;
-
-  const tradeVerdict = result
-    ? evaluateTradeVerdict({ result, accountType })
-    : null;
-  const verdictClassName = !tradeVerdict
-    ? "na"
-    : tradeVerdict.level === "SAFE"
-      ? "low"
-      : tradeVerdict.level === "CAUTION"
-        ? "moderate"
-        : "high";
+  const sizingCheck = result ? evaluateSizingCheck(result) : null;
+  const verdictClassName = !sizingCheck ? "na" : sizingCheck.fits ? "low" : "high";
 
   return (
     <main className="app-shell">
@@ -254,13 +215,13 @@ export function PublicRiskCalculator() {
             <FieldRow icon="up" label="Entry"><input inputMode="decimal" value={entry} onChange={(event) => setEntry(event.target.value)} /></FieldRow>
             <FieldRow icon="down" label="Stop Loss" accent="purple"><input inputMode="decimal" value={stop} onChange={(event) => setStop(event.target.value)} /></FieldRow>
             <FieldRow icon="target" label={<>Optional Target <span className="optional">(optional)</span></>} accent="purple"><input inputMode="decimal" value={target} onChange={(event) => setTarget(event.target.value)} /></FieldRow>
-            <FieldRow icon="shield" label="Max Risk per Trade"><div className="money-input"><span>$</span><input inputMode="decimal" value={maxRisk} onChange={(event) => setMaxRisk(event.target.value)} /></div></FieldRow>
+            <FieldRow icon="shield" label="Risk budget (this calculation)"><div className="money-input"><span>$</span><input inputMode="decimal" value={maxRisk} onChange={(event) => setMaxRisk(event.target.value)} /></div></FieldRow>
             <FieldRow icon="money" label="Commission & Fees" hint="$ per contract round trip"><div className="money-input"><span>$</span><input inputMode="decimal" value={commissionAndFees} onChange={(event) => setCommissionAndFees(event.target.value)} /></div></FieldRow>
             <FieldRow icon="chart" label="Slippage Buffer" hint="ticks per contract"><input inputMode="decimal" value={slippageBufferTicks} onChange={(event) => setSlippageBufferTicks(event.target.value)} /></FieldRow>
 
             {accountType === "PROP" && <>
-              <FieldRow icon="chart" label="Remaining Drawdown" accent="purple"><div className="money-input"><span>$</span><input inputMode="decimal" value={remainingDrawdown} onChange={(event) => setRemainingDrawdown(event.target.value)} /></div></FieldRow>
-              <FieldRow icon="calendar" label="Remaining Daily Loss Limit" accent="purple"><div className="money-input"><span>$</span><input inputMode="decimal" value={remainingDailyLoss} onChange={(event) => setRemainingDailyLoss(event.target.value)} /></div></FieldRow>
+              <FieldRow icon="chart" label="Firm remaining drawdown (if applicable)" accent="purple"><div className="money-input"><span>$</span><input inputMode="decimal" value={remainingDrawdown} onChange={(event) => setRemainingDrawdown(event.target.value)} /></div></FieldRow>
+              <FieldRow icon="calendar" label="Firm daily loss allowance (if applicable)" accent="purple"><div className="money-input"><span>$</span><input inputMode="decimal" value={remainingDailyLoss} onChange={(event) => setRemainingDailyLoss(event.target.value)} /></div></FieldRow>
               <FieldRow icon="wallet" label={<>Current Balance <span className="optional">(optional)</span></>}><div className="money-input"><span>$</span><input inputMode="decimal" value={currentBalance} onChange={(event) => setCurrentBalance(event.target.value)} /></div></FieldRow>
             </>}
           </div>
@@ -272,35 +233,29 @@ export function PublicRiskCalculator() {
 
           {error && <p className="error" role="alert">{error}</p>}
 
-          <div className="input-note"><Icon name="info" /><span>Free mode uses manual values and exchange tick specifications. Sign in to load saved challenges, personal guardrails, news lockouts and Journal state.</span></div>
+          <div className="input-note"><Icon name="info" /><span>Free mode uses manual values and exchange tick specifications. Sign in to load saved prop accounts and save trade plans.</span></div>
           <div className="input-note"><Icon name="shield" /><span>All values are editable. No trading data is stored while you use the calculator as a guest.</span></div>
         </section>
 
         <section className="main-panel results-panel">
           <div className="section-title purple"><Icon name="chart" /><span>RESULTS</span></div>
 
+          {display ? <>
           <div className="results-grid">
             <ResultCard icon="crosshair" title="STOP DISTANCE" value={`${number.format(display.stopDistancePoints)} pts`} sub={`${number.format(display.stopDistanceTicks)} ticks`} />
             <ResultCard icon="money" title="RISK PER CONTRACT" value={money.format(display.riskPerContract)} />
             <ResultCard icon="contracts" title="MAXIMUM CONTRACTS" value={String(display.maxContracts)} sub={`${contractType} • ${instrument}`} accent="purple" />
             <ResultCard icon="shield" title="ACTUAL TRADE RISK" value={money.format(display.actualRisk)} accent="purple" />
             <ResultCard icon="scale" title="RISK / REWARD" value={display.rewardRiskRatio == null ? "—" : `1 : ${number.format(display.rewardRiskRatio)}`} accent="purple" />
-            <ResultCard icon="calendar" title="REMAINING DAILY RISK AFTER LOSS" value={remainingDailyAfterLoss == null ? "—" : money.format(remainingDailyAfterLoss)} accent="purple" />
+            <ResultCard icon="calendar" title="FIRM DAILY ALLOWANCE AFTER LOSS" value={remainingDailyAfterLoss == null ? "—" : money.format(remainingDailyAfterLoss)} accent="purple" />
             <ResultCard icon="pie" title="DRAWDOWN USED BY TRADE" value={display.drawdownUsagePct == null ? "—" : `${display.drawdownUsagePct}%`} accent="purple" />
 
-            <article className={`health-card ${healthClassName}`} tabIndex={0} aria-describedby="public-challenge-health-tooltip">
-              <div className="health-title"><Icon name="pulse" />CHALLENGE HEALTH</div>
-              <strong>{healthLabel}</strong>
-              <span className="health-shield"><Icon name="shield" /></span>
-              <span className="health-tooltip" id="public-challenge-health-tooltip" role="tooltip">{healthReason}</span>
-            </article>
-
             <article className={`health-card ${verdictClassName}`} tabIndex={0} aria-describedby="public-trade-verdict-tooltip">
-              <div className="health-title"><Icon name="shield" />CAN I TAKE THIS TRADE?</div>
-              <strong>{tradeVerdict?.label ?? "CALCULATE FIRST"}</strong>
+              <div className="health-title"><Icon name="shield" />POSITION SIZE CHECK</div>
+              <strong>{sizingCheck?.label ?? "CALCULATE FIRST"}</strong>
               <span className="health-shield"><Icon name="crosshair" /></span>
               <span className="health-tooltip" id="public-trade-verdict-tooltip" role="tooltip">
-                {tradeVerdict?.reasons.join(" ") ?? "Run the calculator for the core risk verdict. Sign in to add personal rules, Journal state and live news lockouts."}
+                {sizingCheck?.reasons.join(" ") ?? "Calculate position size using your entered values."}
               </span>
             </article>
           </div>
@@ -315,6 +270,8 @@ export function PublicRiskCalculator() {
             </div>
             <p>Free mode calculates position size from stop distance and optional prop loss limits. Create an FFZ account to save plans and connect the calculator to your trading workspace.</p>
           </section>
+
+          </> : <div className="input-note"><Icon name="info" /><span>Calculate position size to view results.</span></div>}
 
           <div className="input-actions">
             <button className="primary-btn" type="button" onClick={() => { window.location.href = "/register?next=/tools/risk-calculator"; }}>

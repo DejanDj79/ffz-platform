@@ -153,10 +153,7 @@
 .charts {
   margin-top: 10px;
   display: grid;
-  grid-template-columns: minmax(260px, .72fr) minmax(0, 1.55fr);
-  grid-template-areas:
-    "score cumulative"
-    "bars bars";
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -166,19 +163,6 @@
   border: 1px solid var(--slate-line);
   border-radius: var(--slate-radius);
   background: color-mix(in srgb, var(--slate-bg) 24%, transparent);
-}
-
-.scoreCard {
-  grid-area: score;
-  background: var(--slate-surface);
-}
-
-.chartCard:nth-child(2) {
-  grid-area: cumulative;
-}
-
-.chartCard:nth-child(3) {
-  grid-area: bars;
 }
 
 .chartHeader {
@@ -403,10 +387,6 @@
 @media (max-width: 1180px) {
   .charts {
     grid-template-columns: 1fr;
-    grid-template-areas:
-      "score"
-      "cumulative"
-      "bars";
   }
 
   .scoreBody {

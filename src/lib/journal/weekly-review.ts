@@ -56,6 +56,8 @@ export type WeeklyReview = {
   execution: WeeklyReviewBreakdownRow[];
   mindset: WeeklyReviewBreakdownRow[];
   origin: WeeklyReviewBreakdownRow[];
+  instruments: WeeklyReviewBreakdownRow[];
+  setups: WeeklyReviewBreakdownRow[];
   postLoss: WeeklyReviewPostLoss;
   highlights: WeeklyReviewHighlight[];
   findings: WeeklyReviewFinding[];
@@ -381,6 +383,8 @@ export function calculateWeeklyReview(trades: TradeApiModel[], anchor: Date): We
     execution,
     mindset,
     origin,
+    instruments: groupedRows(closedTrades, (trade) => trade.instrument, {}),
+    setups,
     postLoss,
     highlights: buildHighlights(performance.points, setups, origin),
     findings: buildFindings(closedTrades, execution, mindset, origin, postLoss, setups),

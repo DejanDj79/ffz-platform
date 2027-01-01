@@ -3,26 +3,10 @@
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
 import { INSTRUMENTS } from "@/lib/trading/instruments";
 import { fetchChallenges } from "@/lib/challenges/api-client";
-import { createTradeViaApi, fetchTrades } from "@/lib/journal/api-client";
+import { createTradeViaApi } from "@/lib/journal/api-client";
 import { PLANNED_TRADE_TAG } from "@/lib/journal/planned";
-import type { TradeApiModel } from "@/lib/journal/types";
-import { fetchEconomicCalendar } from "@/lib/economic-calendar/api-client";
-import type { EconomicCalendarEvent } from "@/lib/economic-calendar/types";
 import { calculatePositionSize } from "@/lib/trading/position-size";
-import { evaluateTradeVerdict } from "@/lib/trading/trade-verdict";
-import {
-  DEFAULT_TRADING_GUARDRAILS,
-  applyPersonalContractLimit,
-  calculateDailyTradingStats,
-  evaluateNewsGuardrails,
-  evaluatePersonalGuardrails,
-  personalContractLimit,
-} from "@/lib/trading/guardrails";
-import { fetchTradingGuardrailSettings } from "@/lib/trading/guardrails-api-client";
-import type {
-  TradingGuardrailSettings,
-  TradingGuardrailSettingsApiModel,
-} from "@/lib/trading/guardrails-types";
+import { evaluateSizingCheck } from "@/lib/trading/sizing-check";
 import type { AccountType, InstrumentCode, PositionSizeResult } from "@/lib/trading/types";
 import type { Challenge } from "@/lib/challenges/types";
 import { calculateChallengeMetrics } from "@/lib/challenges/calculations";
@@ -40,22 +24,6 @@ function parsePositive(raw: string): number | null {
   if (raw.trim() === "") return null;
   const value = Number(raw.replace(/,/g, ""));
   return Number.isFinite(value) ? value : null;
-}
-
-function settingsOnly(
-  value: TradingGuardrailSettingsApiModel,
-): TradingGuardrailSettings {
-  return {
-    maxRiskPerTrade: value.maxRiskPerTrade,
-    maxDailyLosses: value.maxDailyLosses,
-    maxTradesPerDay: value.maxTradesPerDay,
-    maxContracts: value.maxContracts,
-    minRewardRisk: value.minRewardRisk,
-    noNewTradesAfter: value.noNewTradesAfter,
-    highImpactNews: value.highImpactNews,
-    mediumImpactNews: value.mediumImpactNews,
-    majorNewsOverride: value.majorNewsOverride,
-  };
 }
 
 function Icon({ name }: { name: string }) {
@@ -156,26 +124,15 @@ export function RiskCalculator() {
   const [maxRisk, setMaxRisk] = useState("100");
   const [commissionAndFees, setCommissionAndFees] = useState("0");
   const [slippageBufferTicks, setSlippageBufferTicks] = useState("0");
-  const [remainingDrawdown, setRemainingDrawdown] = useState("1450");
-  const [remainingDailyLoss, setRemainingDailyLoss] = useState("225");
-  const [currentBalance, setCurrentBalance] = useState("10250");
+  const [remainingDrawdown, setRemainingDrawdown] = useState("");
+  const [remainingDailyLoss, setRemainingDailyLoss] = useState("");
+  const [currentBalance, setCurrentBalance] = useState("");
   const [result, setResult] = useState<PositionSizeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savedChallenges, setSavedChallenges] = useState<Challenge[]>([]);
   const [selectedChallengeId, setSelectedChallengeId] = useState("");
   const [planSaving, setPlanSaving] = useState(false);
   const [planMessage, setPlanMessage] = useState<string | null>(null);
-  const [guardrailSettings, setGuardrailSettings] = useState<TradingGuardrailSettings>(
-    DEFAULT_TRADING_GUARDRAILS,
-  );
-  const [journalTrades, setJournalTrades] = useState<TradeApiModel[]>([]);
-  const [journalStatus, setJournalStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [calendarEvents, setCalendarEvents] = useState<EconomicCalendarEvent[]>([]);
-  const [calendarStatus, setCalendarStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [calendarStale, setCalendarStale] = useState(false);
-  const [verdictNow, setVerdictNow] = useState(() => new Date());
-  const [prePersonalMaxContracts, setPrePersonalMaxContracts] = useState<number | null>(null);
-
   const spec = useMemo(() => INSTRUMENTS[instrument], [instrument]);
 
   const contractType =
@@ -184,89 +141,52 @@ export function RiskCalculator() {
       : "MINI";
 
   const selectedChallenge = useMemo(
-    () => savedChallenges.find((challenge) => challenge.id === selectedChallengeId) ?? null,
-    [savedChallenges, selectedChallengeId],
+    () => accountType === "PROP" ? savedChallenges.find((challenge) => challenge.id === selectedChallengeId) ?? null : null,
+    [accountType, savedChallenges, selectedChallengeId],
   );
 
   const challengeContractLimit =
     getChallengeContractLimit(selectedChallenge, instrument);
-  const personalMaxContracts = personalContractLimit(guardrailSettings);
-
   useEffect(() => {
     let cancelled = false;
-
     async function loadContext() {
-      const [challengesResult, settingsResult, tradesResult, calendarResult] =
-        await Promise.allSettled([
-          fetchChallenges(),
-          fetchTradingGuardrailSettings(),
-          fetchTrades(),
-          fetchEconomicCalendar(),
-        ]);
-
-      if (cancelled) return;
-
-      if (challengesResult.status === "fulfilled") {
-        setSavedChallenges(challengesResult.value);
-      } else {
-        console.error("Failed to load FFZ challenges from API:", challengesResult.reason);
-        setSavedChallenges([]);
-      }
-
-      if (settingsResult.status === "fulfilled") {
-        setGuardrailSettings(settingsOnly(settingsResult.value));
-      } else {
-        console.error("Failed to load trading guardrails:", settingsResult.reason);
-      }
-
-      if (tradesResult.status === "fulfilled") {
-        setJournalTrades(tradesResult.value);
-        setJournalStatus("ready");
-      } else {
-        console.error("Failed to load Journal data for guardrails:", tradesResult.reason);
-        setJournalTrades([]);
-        setJournalStatus("error");
-      }
-
-      if (calendarResult.status === "fulfilled") {
-        setCalendarEvents(calendarResult.value.events);
-        setCalendarStale(calendarResult.value.stale);
-        setCalendarStatus("ready");
-      } else {
-        console.error("Failed to load Economic Calendar for guardrails:", calendarResult.reason);
-        setCalendarEvents([]);
-        setCalendarStale(false);
-        setCalendarStatus("error");
+      try {
+        const challenges = await fetchChallenges();
+        if (!cancelled) setSavedChallenges(challenges);
+      } catch {
+        if (!cancelled) setError("Unable to refresh prop accounts. Manual calculation is still available.");
       }
     }
-
     void loadContext();
-
-    const refresh = () => {
-      setJournalStatus("loading");
-      setCalendarStatus("loading");
-      void loadContext();
-    };
-
+    const refresh = () => void loadContext();
     window.addEventListener("focus", refresh);
-    window.addEventListener("pageshow", refresh);
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("focus", refresh);
-      window.removeEventListener("pageshow", refresh);
-    };
+    return () => { cancelled = true; window.removeEventListener("focus", refresh); };
   }, []);
+
+  // Do not keep a calculated size after any relevant input or account changes.
+  useEffect(() => {
+    setResult(null);
+    setPlanMessage(null);
+  }, [accountType, instrument, entry, stop, target, maxRisk, commissionAndFees,
+    slippageBufferTicks, remainingDrawdown, remainingDailyLoss, selectedChallengeId, challengeContractLimit, selectedChallenge?.status]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setVerdictNow(new Date()), 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
+    if (!selectedChallenge) return;
+    const metrics = calculateChallengeMetrics(selectedChallenge);
+    setCurrentBalance(String(selectedChallenge.currentBalance));
+    setRemainingDrawdown(metrics.remainingDrawdown.toFixed(2));
+    setRemainingDailyLoss(metrics.remainingDailyLoss == null ? "" : metrics.remainingDailyLoss.toFixed(2));
+  }, [selectedChallenge]);
 
   function useChallenge(challengeId: string) {
     setSelectedChallengeId(challengeId);
     const challenge = savedChallenges.find((item) => item.id === challengeId);
-    if (!challenge) return;
+    if (!challenge) {
+      setCurrentBalance("");
+      setRemainingDrawdown("");
+      setRemainingDailyLoss("");
+      return;
+    }
 
     const metrics = calculateChallengeMetrics(challenge);
     setAccountType("PROP");
@@ -279,7 +199,6 @@ export function RiskCalculator() {
     event?.preventDefault();
     setError(null);
     setPlanMessage(null);
-    setVerdictNow(new Date());
 
     const parsedEntry = parsePositive(entry);
     const parsedStop = parsePositive(stop);
@@ -313,17 +232,9 @@ export function RiskCalculator() {
         remainingDd,
         remainingDaily,
       );
-      setPrePersonalMaxContracts(challengeAdjusted.maxContracts);
-      const adjusted = applyPersonalContractLimit(
-        challengeAdjusted,
-        personalContractLimit(guardrailSettings),
-        remainingDd,
-        remainingDaily,
-      );
-      setResult(adjusted);
+      setResult(challengeAdjusted);
     } catch (err) {
       setResult(null);
-      setPrePersonalMaxContracts(null);
       setError(err instanceof Error ? err.message : "Unable to calculate this setup.");
     }
   }
@@ -337,94 +248,24 @@ export function RiskCalculator() {
     setMaxRisk("100");
     setCommissionAndFees("0");
     setSlippageBufferTicks("0");
-    setRemainingDrawdown("1450");
-    setRemainingDailyLoss("225");
-    setCurrentBalance("10250");
+    setRemainingDrawdown("");
+    setRemainingDailyLoss("");
+    setCurrentBalance("");
     setSelectedChallengeId("");
     setResult(null);
-    setPrePersonalMaxContracts(null);
     setError(null);
     setPlanMessage(null);
   }
 
-  const display = result ?? {
-    stopDistancePoints: 20,
-    stopDistanceTicks: 80,
-    riskPerContract: 40,
-    maxContracts: 2,
-    actualRisk: 80,
-    rewardRiskRatio: 2,
-    drawdownUsagePct: 5.5,
-    dailyLossUsagePct: 35.56,
-    direction: "LONG",
-    riskLevel: "MODERATE",
-    effectiveRiskBudget: 100,
-    unusedRiskBudget: 20,
-    marketRiskPerContract: 40,
-    commissionAndFeesPerContract: 0,
-    slippageBufferTicks: 0,
-    slippageBufferPerContract: 0,
-    totalCostBufferPerContract: 0,
-    rewardDistancePoints: 40,
-    warnings: [],
-  } as PositionSizeResult;
+  const display = result;
 
   const parsedRemainingDailyLoss = parsePositive(remainingDailyLoss);
-  const remainingDailyAfterLoss = accountType === "PROP" && parsedRemainingDailyLoss != null
+  const remainingDailyAfterLoss = display && accountType === "PROP" && parsedRemainingDailyLoss != null
     ? Math.max(0, parsedRemainingDailyLoss - display.actualRisk)
     : null;
 
-  const healthStatus = accountType === "PROP" ? display.riskLevel : "N/A";
-  const healthClassName = healthStatus === "N/A" ? "na" : healthStatus.toLowerCase();
-  const healthLabel = healthStatus === "LOW" ? "SAFE" : healthStatus === "MODERATE" ? "CAUTION" : healthStatus === "HIGH" ? "HIGH RISK" : "—";
-  const healthReason = accountType !== "PROP"
-    ? "Challenge Health is available for Prop accounts with remaining drawdown."
-    : display.drawdownUsagePct == null
-      ? "Enter remaining drawdown to classify this setup."
-      : healthStatus === "LOW"
-        ? `This trade uses ${display.drawdownUsagePct}% of remaining drawdown. LOW is 5% or less.`
-        : healthStatus === "MODERATE"
-          ? `This trade uses ${display.drawdownUsagePct}% of remaining drawdown. CAUTION appears above 5% and up to 10%.`
-          : `This trade uses ${display.drawdownUsagePct}% of remaining drawdown. HIGH RISK appears above 10%.`;
-
-  const dailyStats = calculateDailyTradingStats(journalTrades, verdictNow);
-  const guardrailChecks = result
-    ? [
-        ...evaluatePersonalGuardrails({
-          result,
-          settings: guardrailSettings,
-          dailyStats,
-          now: verdictNow,
-          uncappedMaxContracts: prePersonalMaxContracts,
-          journalAvailable: journalStatus === "ready",
-        }),
-        ...evaluateNewsGuardrails({
-          instrument,
-          events: calendarEvents,
-          settings: guardrailSettings,
-          now: verdictNow,
-          calendarAvailable: calendarStatus === "ready",
-          calendarStale,
-        }),
-      ]
-    : [];
-
-  const tradeVerdict = result
-    ? evaluateTradeVerdict({
-        result,
-        accountType,
-        challengeStatus: selectedChallenge?.status ?? null,
-        guardrailChecks,
-      })
-    : null;
-
-  const verdictClassName = !tradeVerdict
-    ? "na"
-    : tradeVerdict.level === "SAFE"
-      ? "low"
-      : tradeVerdict.level === "CAUTION"
-        ? "moderate"
-        : "high";
+  const sizingCheck = result ? evaluateSizingCheck(result, selectedChallenge?.status) : null;
+  const verdictClassName = !sizingCheck ? "na" : sizingCheck.fits ? "low" : "high";
 
   async function savePlannedTrade() {
     if (!result) {
@@ -433,34 +274,9 @@ export function RiskCalculator() {
     }
 
     const now = new Date();
-    const liveChecks = [
-      ...evaluatePersonalGuardrails({
-        result,
-        settings: guardrailSettings,
-        dailyStats: calculateDailyTradingStats(journalTrades, now),
-        now,
-        uncappedMaxContracts: prePersonalMaxContracts,
-        journalAvailable: journalStatus === "ready",
-      }),
-      ...evaluateNewsGuardrails({
-        instrument,
-        events: calendarEvents,
-        settings: guardrailSettings,
-        now,
-        calendarAvailable: calendarStatus === "ready",
-        calendarStale,
-      }),
-    ];
-    const liveVerdict = evaluateTradeVerdict({
-      result,
-      accountType,
-      challengeStatus: selectedChallenge?.status ?? null,
-      guardrailChecks: liveChecks,
-    });
-    setVerdictNow(now);
-
-    if (liveVerdict.level === "BLOCKED") {
-      setError(`This setup is blocked: ${liveVerdict.reasons[0] ?? "current guardrail rules do not allow it."}`);
+    const liveCheck = evaluateSizingCheck(result, selectedChallenge?.status);
+    if (!liveCheck.fits) {
+      setError(liveCheck.reasons[0]);
       return;
     }
 
@@ -482,11 +298,7 @@ export function RiskCalculator() {
       const slippageTicks = parsePositive(slippageBufferTicks) ?? 0;
       const notes = [
         "FFZ PRE-TRADE PLAN",
-        `Verdict: ${liveVerdict.level}`,
-        ...liveVerdict.reasons.map((reason) => `- ${reason}`),
-        "",
-        `Daily guardrail state: ${dailyStats.losses} losses / ${dailyStats.trades} trades`,
-        `Max risk setting: ${money.format(parsedMaxRisk)}`,
+        `Risk budget for this calculation: ${money.format(parsedMaxRisk)}`,
         `Calculator total planned risk: ${money.format(result.actualRisk)}`,
         `Risk per contract: ${money.format(result.riskPerContract)}`,
         `Commission/fees per contract: ${money.format(commissionPerContract)}`,
@@ -495,7 +307,7 @@ export function RiskCalculator() {
       ].join("\n");
 
       await createTradeViaApi({
-        challengeId: selectedChallengeId || null,
+        challengeId: selectedChallenge?.id ?? null,
         tradingAccountId: null,
         instrument,
         direction: result.direction,
@@ -573,14 +385,14 @@ export function RiskCalculator() {
             <FieldRow icon="up" label="Entry"><input inputMode="decimal" value={entry} onChange={(e) => setEntry(e.target.value)} /></FieldRow>
             <FieldRow icon="down" label="Stop Loss" accent="purple"><input inputMode="decimal" value={stop} onChange={(e) => setStop(e.target.value)} /></FieldRow>
             <FieldRow icon="target" label={<>Optional Target <span className="optional">(optional)</span></>} accent="purple"><input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} /></FieldRow>
-            <FieldRow icon="shield" label="Max Risk per Trade"><div className="money-input"><span>$</span><input inputMode="decimal" value={maxRisk} onChange={(e) => setMaxRisk(e.target.value)} /></div></FieldRow>
+            <FieldRow icon="shield" label="Risk budget (this calculation)"><div className="money-input"><span>$</span><input inputMode="decimal" value={maxRisk} onChange={(e) => setMaxRisk(e.target.value)} /></div></FieldRow>
             <FieldRow icon="money" label="Commission & Fees" hint="$ per contract round trip"><div className="money-input"><span>$</span><input inputMode="decimal" value={commissionAndFees} onChange={(e) => setCommissionAndFees(e.target.value)} /></div></FieldRow>
             <FieldRow icon="chart" label="Slippage Buffer" hint="ticks per contract"><input inputMode="decimal" value={slippageBufferTicks} onChange={(e) => setSlippageBufferTicks(e.target.value)} /></FieldRow>
 
             {accountType === "PROP" && <>
-              <FieldRow icon="chart" label="Remaining Drawdown" accent="purple"><div className="money-input"><span>$</span><input inputMode="decimal" value={remainingDrawdown} onChange={(e) => setRemainingDrawdown(e.target.value)} /></div></FieldRow>
-              <FieldRow icon="calendar" label="Remaining Daily Loss Limit" accent="purple"><div className="money-input"><span>$</span><input inputMode="decimal" value={remainingDailyLoss} onChange={(e) => setRemainingDailyLoss(e.target.value)} /></div></FieldRow>
-              <FieldRow icon="wallet" label={<>Current Balance <span className="optional">(optional)</span></>}><div className="money-input"><span>$</span><input inputMode="decimal" value={currentBalance} onChange={(e) => setCurrentBalance(e.target.value)} /></div></FieldRow>
+              <FieldRow icon="chart" label="Firm remaining drawdown (if applicable)" accent="purple"><div className="money-input"><span>$</span><input inputMode="decimal" value={remainingDrawdown} readOnly={Boolean(selectedChallenge)} onChange={(e) => setRemainingDrawdown(e.target.value)} /></div></FieldRow>
+              <FieldRow icon="calendar" label="Firm daily loss allowance (if applicable)" accent="purple"><div className="money-input"><span>$</span><input inputMode="decimal" value={remainingDailyLoss} readOnly={Boolean(selectedChallenge)} onChange={(e) => setRemainingDailyLoss(e.target.value)} /></div></FieldRow>
+              <FieldRow icon="wallet" label={<>Current Balance <span className="optional">(optional)</span></>}><div className="money-input"><span>$</span><input inputMode="decimal" value={currentBalance} readOnly={Boolean(selectedChallenge)} onChange={(e) => setCurrentBalance(e.target.value)} /></div></FieldRow>
             </>}
           </div>
 
@@ -600,19 +412,13 @@ export function RiskCalculator() {
             </div>
           )}
 
-          <div className="input-note">
-            <Icon name="shield" />
-            <span>
-              Personal guardrails: {dailyStats.losses} loss{dailyStats.losses === 1 ? "" : "es"} / {dailyStats.trades} trades today · personal max {personalMaxContracts ?? "—"} contract{personalMaxContracts === 1 ? "" : "s"} · news {calendarStatus === "ready" ? (calendarStale ? "stale" : "ready") : "unverified"}. <a href="/tools/trading-guardrails">Edit rules →</a>
-            </span>
-          </div>
-
-          <div className="input-note"><Icon name="info" /><span>All values are editable. Calculator uses exchange tick values.</span></div>
+          <div className="input-note"><Icon name="info" /><span>Calculator uses exchange tick values. Linked account allowances come from the Challenge Planner.</span></div>
         </section>
 
         <section className="main-panel results-panel">
           <div className="section-title purple"><Icon name="chart" /><span>RESULTS</span></div>
 
+          {display ? <>
           <div className="results-grid">
             <ResultCard icon="crosshair" title="STOP DISTANCE" value={number.format(display.stopDistancePoints)} sub={`pts / ${number.format(display.stopDistanceTicks)} ticks`} />
             <ResultCard icon="money" title="TOTAL RISK / CONTRACT" value={money.format(display.riskPerContract)} sub={`${money.format(display.marketRiskPerContract)} market + ${money.format(display.totalCostBufferPerContract)} buffer`} />
@@ -623,29 +429,21 @@ export function RiskCalculator() {
               sub={[
                 `${contractType} • ${instrument}`,
                 challengeContractLimit ? `Challenge max: ${challengeContractLimit}` : null,
-                personalMaxContracts ? `Personal max: ${personalMaxContracts}` : null,
               ].filter(Boolean).join(" • ")}
               accent="purple"
             />
             <ResultCard icon="shield" title="ACTUAL TRADE RISK" value={money.format(display.actualRisk)} accent="purple" />
 
             <ResultCard icon="scale" title="RISK / REWARD" value={display.rewardRiskRatio == null ? "—" : `1 : ${number.format(display.rewardRiskRatio)}`} accent="purple" />
-            <ResultCard icon="calendar" title="REMAINING DAILY RISK AFTER LOSS" value={remainingDailyAfterLoss == null ? "—" : money.format(remainingDailyAfterLoss)} accent="purple" />
+            <ResultCard icon="calendar" title="FIRM DAILY ALLOWANCE AFTER LOSS" value={remainingDailyAfterLoss == null ? "—" : money.format(remainingDailyAfterLoss)} accent="purple" />
             <ResultCard icon="pie" title="DRAWDOWN USED BY TRADE" value={display.drawdownUsagePct == null ? "—" : `${display.drawdownUsagePct}%`} accent="purple" />
 
-            <article className={`health-card ${healthClassName}`} tabIndex={0} aria-describedby="challenge-health-tooltip">
-              <div className="health-title"><Icon name="pulse" />CHALLENGE HEALTH</div>
-              <strong>{healthLabel}</strong>
-              <span className="health-shield"><Icon name="shield" /></span>
-              <span className="health-tooltip" id="challenge-health-tooltip" role="tooltip">{healthReason}</span>
-            </article>
-
             <article className={`health-card ${verdictClassName}`} tabIndex={0} aria-describedby="trade-verdict-tooltip">
-              <div className="health-title"><Icon name="shield" />CAN I TAKE THIS TRADE?</div>
-              <strong>{tradeVerdict?.label ?? "CALCULATE FIRST"}</strong>
+              <div className="health-title"><Icon name="shield" />POSITION SIZE CHECK</div>
+              <strong>{sizingCheck?.label ?? "CALCULATE FIRST"}</strong>
               <span className="health-shield"><Icon name="crosshair" /></span>
               <span className="health-tooltip" id="trade-verdict-tooltip" role="tooltip">
-                {tradeVerdict?.reasons.join(" ") ?? "Run the calculator to evaluate this setup against prop, personal and news guardrails."}
+                {sizingCheck?.reasons.join(" ") ?? "Calculate position size using your input and applicable account limits."}
               </span>
             </article>
           </div>
@@ -658,15 +456,17 @@ export function RiskCalculator() {
               <div><span>Contracts</span><strong>{display.maxContracts}</strong></div>
               <div><span>Max Risk</span><strong>{money.format(parsePositive(maxRisk) ?? 0)}</strong></div>
             </div>
-            <p>Risk is calculated from your stop distance and checked against challenge rules, personal guardrails and current news lockouts.</p>
+            <p>Size is calculated from the risk budget and stop distance, including applicable prop-account limits. <a href="/economic-calendar">Check economic news →</a></p>
           </section>
+
+          </> : <div className="input-note"><Icon name="info" /><span>Calculate position size to view results.</span></div>}
 
           <div className="input-actions">
             <button
               className="primary-btn"
               type="button"
               onClick={() => void savePlannedTrade()}
-              disabled={!result || tradeVerdict?.level === "BLOCKED" || planSaving}
+              disabled={!result || !sizingCheck?.fits || planSaving}
             >
               <Icon name="briefcase" />
               {planSaving ? "SAVING PLAN..." : "SAVE AS PLANNED TRADE"}
@@ -674,14 +474,6 @@ export function RiskCalculator() {
           </div>
 
           {planMessage && <div className="input-note"><Icon name="shield" /><span>{planMessage}</span></div>}
-
-          {result && guardrailChecks.length > 0 && (
-            <div className="warnings">
-              {guardrailChecks.map((item) => (
-                <p key={item.code}>{item.severity === "BLOCKED" ? "⛔" : item.severity === "CAUTION" ? "⚠" : "ℹ"} {item.reason}</p>
-              ))}
-            </div>
-          )}
 
           {result && result.warnings.length > 0 && <div className="warnings">{result.warnings.map((warning) => <p key={warning}>⚠ {warning}</p>)}</div>}
 
