@@ -32,16 +32,18 @@ export function filterTradesBySetup(
   return trades.filter((trade) => setupName(trade) === selectedSetup);
 }
 
+const MARKET_TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 function marketMinutes(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
 
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
+  const parts = MARKET_TIME_FORMAT.formatToParts(date);
 
   const hour = Number(parts.find((part) => part.type === "hour")?.value ?? NaN);
   const minute = Number(parts.find((part) => part.type === "minute")?.value ?? NaN);
