@@ -4,55 +4,6 @@
   color: var(--slate-text);
 }
 
-.statGrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.statCard {
-  min-width: 0;
-  padding: 17px 18px 15px;
-  border: 1px solid var(--slate-line);
-  border-radius: var(--slate-radius);
-  background: var(--slate-surface);
-  box-shadow: none;
-}
-
-.statCard::after {
-  content: "";
-  display: block;
-  height: 3px;
-  margin: 15px -18px -15px;
-  border-radius: var(--slate-radius);
-  background: transparent;
-  opacity: .78;
-}
-
-.statCard > span {
-  display: block;
-  color: var(--slate-muted);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .025em;
-}
-
-.statCard strong {
-  display: block;
-  margin-top: 8px;
-  font-size: calc(clamp(20px, 1.8vw, 29px) + 2px);
-  line-height: 1;
-  letter-spacing: -.025em;
-}
-
-.statCard small {
-  display: block;
-  margin-top: 7px;
-  color: var(--slate-muted);
-  font-size: 14px;
-}
-
 .positive { color: var(--slate-positive) !important; }
 .negative { color: var(--slate-negative) !important; }
 
@@ -182,14 +133,14 @@
 
 .tableWrap {
   width: 100%;
-  min-height: 280px;
+  min-height: 110px;
   overflow-x: auto;
   overflow-y: visible;
 }
 
 .table {
   width: 100%;
-  min-width: 1020px;
+  min-width: 670px;
   border-collapse: collapse;
 }
 
@@ -262,7 +213,7 @@
 .rowActions button:hover:last-child { color: var(--slate-negative); }
 
 .emptyState {
-  min-height: 280px;
+  min-height: 110px;
   display: grid;
   place-items: center;
   color: var(--slate-muted);
@@ -781,7 +732,6 @@
 .lightboxCaption strong { flex: 0 0 auto; color: var(--slate-accent); font-size: 13px; }
 
 @media (max-width: 1250px) {
-  .statGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .searchInput { grid-column: 1 / span 2; }
   .clearFiltersButton { min-width: 90px; }
@@ -805,7 +755,6 @@
 }
 
 @media (max-width: 720px) {
-  .statGrid { grid-template-columns: 1fr 1fr; }
   .panelTitle { align-items: flex-start; }
   .historyActions { align-items: flex-end; }
   .filters { grid-template-columns: 1fr 1fr; }
@@ -830,14 +779,13 @@
 }
 
 @media (max-width: 480px) {
-  .statGrid,
   .thumbnailGrid,
   .tradeFacts,
   .detailThumbnailGrid { grid-template-columns: 1fr; }
 }
 
-/* Slate metric strip: one shared surface, thin separators, no decorative glow. */
-.statGrid { gap: 1px; background: var(--slate-line); border-block: 1px solid var(--slate-line); }
-.statCard { border: 0; background: var(--slate-bg); overflow-wrap: anywhere; }
-.statCard::after { content: none; }
-.statCard strong { font-weight: 500; line-height: 1.2; }
+.notePreview { display: block; max-width: 160px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--slate-muted); }
+.historyPanel { font-variant-numeric: tabular-nums; }
+.historyPanel .panelTitle { min-height: 48px; padding-block: 9px; }
+.historyPanel .panelTitle span { font-weight: 600; }
+.historyPanel .filters { padding-block: 9px; gap: 8px; }

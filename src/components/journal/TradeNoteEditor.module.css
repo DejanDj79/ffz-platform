@@ -1,0 +1,6 @@
+.noteEditor { display:grid; gap:10px; font-size:13px; }
+.noteEditor label, .noteEditor small { color:var(--slate-muted); }
+.noteEditor textarea { width:100%; min-width:0; resize:vertical; padding:10px; border:1px solid var(--slate-control-line); background:var(--slate-raised); color:var(--slate-text); font:inherit; }
+.noteEditor button { justify-self:start; padding:8px 12px; border:1px solid var(--slate-accent); color:var(--slate-accent-ink); background:var(--slate-accent); font:inherit; font-weight:600; }
+.noteEditor button:disabled { opacity:.55; cursor:default; }
+.noteEditor [role="alert"] { color:var(--slate-negative); }

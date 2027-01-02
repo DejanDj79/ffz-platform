@@ -1,20 +1,4 @@
-.secondaryGrid {
-  width: 100%;
-  margin-top: 14px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  align-items: stretch;
-}
-
-.secondaryGrid > * {
-  min-width: 0;
-  height: 100%;
-  margin-bottom: 0 !important;
-}
-
-@media (max-width: 1420px) {
-  .secondaryGrid {
-    grid-template-columns: 1fr;
-  }
-}
+.secondaryGrid { width: 100%; margin-top: 14px; min-width: 0; border: 1px solid var(--slate-line); background: var(--slate-surface); }
+.secondaryGrid summary { cursor: pointer; padding: 12px 14px; color: var(--slate-muted); font-size: 13px; }
+.secondaryGrid[open] summary { border-bottom: 1px solid var(--slate-line); color: var(--slate-text); }
+.secondaryGrid > :not(summary) { min-width: 0; margin: 0 !important; }

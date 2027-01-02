@@ -18,11 +18,12 @@ export function JournalWorkspace() {
     <>
       <TradeJournal key={`journal-${journalVersion}-${month}-${account}`} initialMonth={month} initialAccount={account} />
 
-      <div className={styles.secondaryGrid}>
+      <details className={styles.secondaryGrid}>
+        <summary>Planned trades</summary>
         <PlannedTradesPanel
           onTradeCompleted={() => setJournalVersion((current) => current + 1)}
         />
-      </div>
+      </details>
     </>
   );
 }

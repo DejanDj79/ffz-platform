@@ -28,7 +28,6 @@ import {
 } from "@/lib/journal/attachments-validation";
 import { accountOptions, calendarTradeDate, matchesCalendarScope } from "@/lib/journal/calendar";
 import { mergeUserTradeTags, userTradeTags } from "@/lib/journal/user-tags";
-import { calculateJournalStats } from "@/lib/journal/stats";
 import type {
   JournalInstrument,
   TradeApiModel,
@@ -44,6 +43,8 @@ const money = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
+const tradeDate = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" });
+const tradeTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
 type Draft = {
   challengeId: string;
@@ -225,7 +226,6 @@ export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { in
   }, [editorOpen, lightbox, viewingTrade]);
 
   const scopedTrades = useMemo(() => trades.filter((trade) => matchesCalendarScope(trade, filterMonth, filterChallenge)), [trades, filterMonth, filterChallenge]);
-  const stats = useMemo(() => calculateJournalStats(scopedTrades), [scopedTrades]);
   const accounts = useMemo(() => accountOptions(challenges, trades), [challenges, trades]);
   const months = useMemo(() => [...new Set([initialMonth, filterMonth, ...trades.map((trade) => calendarTradeDate(trade)?.slice(0, 7) ?? "")].filter(Boolean))].sort().reverse(), [trades, initialMonth, filterMonth]);
 
@@ -248,7 +248,7 @@ export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { in
         if (!haystack.includes(query)) return false;
       }
       return true;
-    });
+    }).sort((a, b) => Date.parse(b.closedAt ?? b.openedAt) - Date.parse(a.closedAt ?? a.openedAt));
   }, [scopedTrades, challenges, filterInstrument, filterOutcome, searchQuery]);
 
   const editorImages = useMemo(() => {
@@ -468,54 +468,26 @@ export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { in
 
   return (
     <main className={styles.page}>
-      <section className={styles.statGrid}>
-        <article className={styles.statCard}>
-          <span>NET P&amp;L</span>
-          <strong className={stats.netPnl > 0 ? styles.positive : stats.netPnl < 0 ? styles.negative : ""}>{money.format(stats.netPnl)}</strong>
-          <small>{stats.closedTrades} closed trades</small>
-        </article>
-        <article className={styles.statCard}>
-          <span>WIN RATE</span>
-          <strong>{stats.winRate == null ? "—" : `${stats.winRate}%`}</strong>
-          <small>{stats.wins}W / {stats.losses}L / {stats.breakeven}BE</small>
-        </article>
-        <article className={styles.statCard}>
-          <span>AVERAGE R</span>
-          <strong>{stats.averageR == null ? "—" : `${stats.averageR > 0 ? "+" : ""}${number.format(stats.averageR)}R`}</strong>
-          <small>Net P&amp;L / initial risk</small>
-        </article>
-        <article className={styles.statCard}>
-          <span>PROFIT FACTOR</span>
-          <strong>{stats.profitFactor == null ? "—" : stats.profitFactor === Infinity ? "∞" : number.format(stats.profitFactor)}</strong>
-          <small>Gross wins / gross losses</small>
-        </article>
-        <article className={styles.statCard}>
-          <span>TOTAL TRADES</span>
-          <strong>{stats.totalTrades}</strong>
-          <small>{stats.openTrades > 0 ? `${stats.closedTrades} completed · ${stats.openTrades} legacy incomplete` : "Completed trades in selected scope"}</small>
-        </article>
-      </section>
-
       {error && !editorOpen && <p className={styles.pageError}>{error}</p>}
 
       <section className={`${styles.panel} ${styles.historyPanel}`}>
         <div className={styles.panelTitle}>
           <div>
-            <span>TRADE HISTORY</span>
+            <span>Trade history</span>
             <small>{filteredTrades.length} of {trades.length} trades shown</small>
           </div>
           <div className={styles.historyActions}>
             <button type="button" className={styles.newTradeButton} onClick={beginNew}>+ LOG TRADE</button>
-            <button type="button" className={styles.textButton} onClick={() => void loadAll()} disabled={loading}>REFRESH</button>
+            <button type="button" className={styles.textButton} onClick={() => void loadAll()} disabled={loading}>Refresh</button>
           </div>
         </div>
 
         <div className={styles.filters}>
-          <select value={filterInstrument} onChange={(event) => setFilterInstrument(event.target.value)}>
+          <select aria-label="Instrument" value={filterInstrument} onChange={(event) => setFilterInstrument(event.target.value)}>
             <option value="ALL">All instruments</option>
             <option value="MNQ">MNQ</option><option value="MES">MES</option><option value="NQ">NQ</option><option value="ES">ES</option>
           </select>
-          <select value={filterOutcome} onChange={(event) => setFilterOutcome(event.target.value)}>
+          <select aria-label="Outcome" value={filterOutcome} onChange={(event) => setFilterOutcome(event.target.value)}>
             <option value="ALL">All outcomes</option>
             <option value="WIN">Wins</option><option value="LOSS">Losses</option><option value="BREAKEVEN">Breakeven</option>
           </select>
@@ -532,10 +504,10 @@ export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { in
             className={styles.searchInput}
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search setup, tags, account..."
+            placeholder="Search notes, setup…"
             aria-label="Search trades"
           />
-          <button type="button" className={styles.clearFiltersButton} onClick={clearFilters} disabled={!filtersActive}>CLEAR</button>
+          <button type="button" className={styles.clearFiltersButton} onClick={clearFilters} disabled={!filtersActive}>Clear</button>
         </div>
 
         <div className={styles.tableWrap}>
@@ -545,18 +517,15 @@ export function TradeJournal({ initialMonth = "", initialAccount = "ALL" }: { in
             <div className={styles.emptyState}>No trades match the current filters.</div>
           ) : (
             <table className={styles.table}>
-              <thead><tr><th>Opened (local)</th><th>Instrument</th><th>Side</th><th>Challenge</th><th>Contracts</th><th>Net P&amp;L</th><th>R</th><th>Outcome</th><th /></tr></thead>
+              <thead><tr><th>Closed (ET)</th><th>Trade</th><th>Account</th><th>Net P&amp;L</th><th>Note</th><th /></tr></thead>
               <tbody>
                 {filteredTrades.map((trade) => (
                   <tr key={trade.id}>
-                    <td><strong>{new Date(trade.openedAt).toLocaleDateString()}</strong><small>{new Date(trade.openedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></td>
-                    <td><strong>{trade.instrument}</strong><small>{trade.setup || "No setup"}</small></td>
-                    <td><span className={trade.direction === "LONG" ? styles.longBadge : styles.shortBadge}>{trade.direction}</span></td>
+                    <td>{trade.closedAt ? <><strong>{tradeDate.format(new Date(trade.closedAt))}</strong><small>{tradeTime.format(new Date(trade.closedAt))}</small></> : <><strong>Incomplete</strong><small>{tradeDate.format(new Date(trade.openedAt))} · opened</small></>}</td>
+                    <td><strong>{trade.instrument}</strong><small>{trade.direction} · {trade.contracts} {trade.contracts === 1 ? "ct" : "cts"}</small></td>
                     <td><span className={styles.challengeCell}>{challengeLabel(trade.challengeId, challenges)}</span></td>
-                    <td>{trade.contracts}</td>
                     <td className={trade.netPnl == null ? "" : trade.netPnl > 0 ? styles.positive : trade.netPnl < 0 ? styles.negative : ""}>{trade.netPnl == null ? "—" : money.format(trade.netPnl)}</td>
-                    <td>{trade.rMultiple == null ? "—" : `${trade.rMultiple > 0 ? "+" : ""}${number.format(trade.rMultiple)}R`}</td>
-                    <td><span className={`${styles.outcomeBadge} ${trade.status === "OPEN" ? styles.open : trade.outcome === "WIN" ? styles.win : trade.outcome === "LOSS" ? styles.loss : styles.be}`}>{trade.status === "OPEN" ? "INCOMPLETE" : trade.outcome}</span></td>
+                    <td><span className={styles.notePreview} title={trade.notes ?? undefined}>{trade.notes || "—"}</span></td>
                     <td>
                       <div className={styles.rowActions}>
                         <button type="button" onClick={() => void openTrade(trade)}>View</button>
