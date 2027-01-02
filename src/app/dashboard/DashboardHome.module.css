@@ -1,22 +1,4 @@
 .dashboardPolish {
   width: 100%;
-}
-
-/* AppShell owns the shared top spacing below the page header. */
-.dashboardPolish :global(main) {
-  padding-top: 0;
-}
-
-/* Remove the redundant in-page Dashboard hero/actions block. */
-.dashboardPolish :global(main > section:first-of-type) {
-  display: none;
-}
-
-/* Keep the first two command cards aligned to the same bottom edge. */
-.dashboardPolish :global(main > section:nth-of-type(3)) {
-  align-items: stretch;
-}
-
-.dashboardPolish :global(main > section:nth-of-type(3) > article:last-child) {
-  align-self: stretch;
+  min-width: 0;
 }

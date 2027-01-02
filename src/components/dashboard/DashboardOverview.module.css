@@ -1,0 +1,87 @@
+.page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  color: var(--slate-text);
+  font-family: var(--slate-font);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.page :is(button, a, summary):focus-visible { outline: 2px solid var(--slate-accent); outline-offset: 2px; }
+.page a { color: var(--slate-accent); font-size: 12px; text-decoration: none; }
+.page a:hover { text-decoration: underline; }
+.results { min-width: 0; display: grid; gap: 10px; }
+.toolbar, .panelHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.toolbar h2, .panelHeader h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.toolbar p, .panelHeader small { font-size: 11px; color: var(--slate-muted); margin: 4px 0 0; display: block; }
+.periods { display: flex; border: 1px solid var(--slate-line); background: var(--slate-surface); }
+.periods button { border: 0; border-radius: 0; padding: 7px 12px; background: transparent; color: var(--slate-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.periods button[aria-pressed="true"] { background: var(--slate-raised); color: var(--slate-text); box-shadow: inset 0 -2px var(--slate-accent); }
+.periods button:hover { color: var(--slate-text); }
+.metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.metric { padding: 11px 12px; min-height: 124px; min-width: 0; background: var(--slate-surface); border: 1px solid var(--slate-line); border-radius: 0; display: flex; flex-direction: column; gap: 5px; }
+.metric > span, .accountFacts span, .tradeFacts span, .cash span, .accountHeading span, .progressLabel { color: var(--slate-muted); font-size: 11px; }
+.metric > strong { font-size: clamp(17px, 1.55vw, 24px); font-weight: 550; line-height: 1.2; letter-spacing: -.45px; overflow-wrap: anywhere; }
+.metric small { font-size: 10px; line-height: 1.35; color: var(--slate-muted); overflow-wrap: anywhere; }
+.positive { color: var(--slate-positive); }
+.negative { color: var(--slate-negative); }
+.neutral { color: var(--slate-muted); }
+.trend { display: block; width: 100%; height: 35px; margin-top: auto; }
+.trendBaseline { stroke: var(--slate-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.trendPlaceholder { height: 35px; margin-top: auto; }
+.zeroLine { stroke: var(--slate-muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.winBar { display: flex; height: 4px; margin-top: auto; overflow: hidden; background: var(--slate-line); }
+.winBar i:first-child { background: var(--slate-positive); }
+.winBar i:last-child { background: var(--slate-negative); }
+.equity { border-bottom: 1px solid var(--slate-line); min-width: 0; }
+.equity summary { padding: 5px 0 10px; font-size: 12px; color: var(--slate-accent); cursor: pointer; }
+.history { padding: 6px 0 14px; }
+.historyPlot { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: stretch; }
+.historyPlot svg { display: block; height: 170px; width: 100%; }
+.historyScale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; padding: 5px 0; font-size: 11px; color: var(--slate-muted); }
+.historyDates { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin-top: 6px; color: var(--slate-muted); font-size: 10px; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.panel { min-width: 0; background: var(--slate-surface); border: 1px solid var(--slate-line); border-radius: 0; padding: 13px 15px; }
+.panelHeader { min-height: 38px; align-items: flex-start; padding-bottom: 11px; border-bottom: 1px solid var(--slate-line); }
+.tradeFacts, .accountFacts, .cash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 11px; }
+.tradeFacts > div, .accountFacts > div, .cash > div { min-width: 0; display: grid; gap: 4px; }
+.tradeFacts { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+.tradeFacts strong, .accountFacts strong, .cash strong { font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+.accountHeading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 9px; padding: 12px 0; border-bottom: 1px solid var(--slate-line); }
+.accountHeading > div { display: grid; gap: 4px; min-width: 0; }
+.accountHeading strong { font-size: 16px; font-weight: 550; overflow-wrap: anywhere; }
+.accountHeading b { font-size: 20px; font-weight: 500; overflow-wrap: anywhere; }
+.accountHeading small { font-size: 11px; color: var(--slate-muted); }
+.accountHeading small.positive { color: var(--slate-positive); }
+.accountHeading small.negative { color: var(--slate-negative); }
+.accountFacts { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 14px; padding: 12px 0; }
+.progressLabel { display: flex; justify-content: space-between; gap: 6px; padding: 8px 0 5px; }
+.progressLabel strong { color: var(--slate-text); font-weight: 500; }
+.progress { height: 4px; background: var(--slate-line); }
+.progress i { display: block; height: 100%; background: var(--slate-accent); }
+.cash { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.news { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 11px; }
+.news > div { display: grid; gap: 5px; min-width: 0; }
+.news strong { font-size: 14px; font-weight: 550; overflow-wrap: anywhere; }
+.news small, .news > span, .cached { font-size: 11px; color: var(--slate-muted); }
+.cached { color: var(--slate-warning); }
+.empty { color: var(--slate-muted); font-size: 12px; margin: 0; padding: 15px 0 4px; }
+.empty p { margin: 0 0 8px; }
+.error { padding: 10px 12px; margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--slate-negative); border: 1px solid var(--slate-line); font-size: 12px; }
+.error button { background: transparent; border: 0; color: var(--slate-accent); cursor: pointer; font: inherit; }
+@container (max-width: 1050px) {
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 680px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metric { min-height: 114px; }
+  .cash { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .periods button { padding: 7px 10px; }
+}
+@container (max-width: 350px) {
+  .metric { padding: 10px; }
+  .panel { padding: 11px 10px; }
+  .tradeFacts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Challenge } from "@/lib/challenges/types";
 import type { TradeApiModel } from "@/lib/journal/types";
+import { marketDateKey } from "@/lib/journal/market-time";
 import styles from "./DashboardRecentTrades.module.css";
 
 const money = new Intl.NumberFormat("en-US", {
@@ -31,6 +32,7 @@ function formatDate(value: string) {
   return date.toLocaleDateString([], {
     month: "short",
     day: "2-digit",
+    timeZone: "America/New_York",
     year: "numeric",
   });
 }
@@ -41,6 +43,7 @@ function formatShortDate(value: string) {
   return date.toLocaleDateString([], {
     month: "short",
     day: "2-digit",
+    timeZone: "America/New_York",
   });
 }
 
@@ -51,13 +54,8 @@ function formatTime(value: string | null) {
   return date.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "America/New_York",
   });
-}
-
-function dayKey(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
 function DayPnlChart({
@@ -68,13 +66,13 @@ function DayPnlChart({
   trades: TradeApiModel[];
 }) {
   const dayTrades = useMemo(() => {
-    const selectedDay = dayKey(trade.closedAt ?? trade.openedAt);
+    const selectedDay = marketDateKey(trade.closedAt ?? trade.openedAt);
     return trades
       .filter(
         (item) =>
           item.status === "CLOSED" &&
           item.netPnl != null &&
-          dayKey(item.closedAt ?? item.openedAt) === selectedDay,
+          marketDateKey(item.closedAt ?? item.openedAt) === selectedDay,
       )
       .sort(
         (a, b) =>
@@ -127,7 +125,7 @@ function DayPnlChart({
     <div className={styles.chartBlock}>
       <div className={styles.chartHeader}>
         <div>
-          <span>DAY P&amp;L</span>
+          <span>DAY P&amp;L (ET)</span>
           <small>{dayTrades.length} closed trade{dayTrades.length === 1 ? "" : "s"} · cumulative session result</small>
         </div>
         <strong className={tone(last)}>{signedMoney(last)}</strong>
@@ -282,8 +280,8 @@ function TradeModal({
           <table className={styles.detailTable}>
             <thead>
               <tr>
-                <th>OPEN</th>
-                <th>CLOSE</th>
+                <th>OPEN (ET)</th>
+                <th>CLOSE (ET)</th>
                 <th>SYMBOL</th>
                 <th>SIDE</th>
                 <th>ENTRY</th>
@@ -344,15 +342,15 @@ export function DashboardRecentTrades({
     <>
       <div className={styles.recentTable}>
         <div className={styles.tableHeader}>
-          <span>Date</span>
-          <span>Symbol</span>
+          <span>Closed (ET)</span>
+          <span>Trade</span>
           <span>Net P&amp;L</span>
         </div>
 
         {loading ? (
           <div className={styles.empty}>Loading trades...</div>
         ) : recentTrades.length === 0 ? (
-          <div className={styles.empty}>No closed trades yet.</div>
+          <div className={styles.empty}>No closed trades in this period.</div>
         ) : (
           recentTrades.map((trade) => (
             <button
@@ -361,8 +359,8 @@ export function DashboardRecentTrades({
               className={styles.tradeRow}
               onClick={() => setSelectedTrade(trade)}
             >
-              <span>{formatShortDate(trade.closedAt ?? trade.openedAt)}</span>
-              <strong>{trade.instrument}</strong>
+              <span className={styles.recentDate}>{formatShortDate(trade.closedAt ?? trade.openedAt)} <small>{formatTime(trade.closedAt)}</small></span>
+              <strong className={styles.recentInstrument}>{trade.instrument} <small>{trade.direction} · {trade.contracts}</small></strong>
               <em className={tone(trade.netPnl)}>
                 {trade.netPnl == null ? "—" : signedMoney(trade.netPnl)}
               </em>
