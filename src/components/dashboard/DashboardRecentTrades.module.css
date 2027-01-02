@@ -429,3 +429,7 @@
 .modal { background: var(--slate-surface); }
 .modalFooter a { background: var(--slate-accent); color: var(--slate-accent-ink); }
 .zeroLine { stroke: var(--slate-muted); }
+
+/* Compact visible close time and position details for same-day scalps. */
+.recentDate, .recentInstrument { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; row-gap: 2px; }
+.recentDate small, .recentInstrument small { color: var(--slate-muted); font-weight: 400; font-size: 11px; }
