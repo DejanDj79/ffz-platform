@@ -3,16 +3,20 @@ import {
   MINDSET_REVIEW_OPTIONS,
   readDisciplineReview,
 } from "./discipline";
+import { calendarTradeDate, validCalendarMonth } from "./calendar";
+import { marketDateKey } from "./market-time";
+import { tradeDurationMs } from "./trade-review";
 import type {
   JournalInstrument,
   TradeApiModel,
   TradeDirection,
 } from "./types";
 
-export type JournalAnalyticsPeriod = "ALL" | "30D" | "90D" | "YTD";
+export type JournalAnalyticsPeriod = "ALL" | "MONTH" | "30D" | "90D" | "YTD";
 
 export type JournalAnalyticsFilters = {
   period: JournalAnalyticsPeriod;
+  month?: string;
   instrument: "ALL" | JournalInstrument;
   direction: "ALL" | TradeDirection;
   challengeId: "ALL" | "NONE" | string;
@@ -68,6 +72,7 @@ export type JournalAnalytics = {
   byInstrument: JournalBreakdownRow[];
   byDirection: JournalBreakdownRow[];
   byWeekday: JournalBreakdownRow[];
+  byDuration: JournalBreakdownRow[];
   bySetup: JournalBreakdownRow[];
   byTag: JournalBreakdownRow[];
   byExecution: JournalBreakdownRow[];
@@ -83,24 +88,33 @@ function tradeTimestamp(trade: TradeApiModel) {
   return new Date(trade.closedAt ?? trade.openedAt);
 }
 
-function dateKey(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+/** Calendar-day boundaries use the same New York close date as Journal. */
+function periodBounds(filters: JournalAnalyticsFilters, now: Date): { month: string } | { start: string; end: string } | null {
+  const today = marketDateKey(now);
+  if (filters.period === "ALL") return null;
+  if (filters.period === "MONTH") {
+    const month = validCalendarMonth(filters.month) ? filters.month : today.slice(0, 7);
+    return { month };
+  }
+  if (filters.period === "YTD") return { start: today.slice(0, 4) + "-01-01", end: today };
+  const days = filters.period === "30D" ? 30 : 90;
+  const start = new Date(today + "T00:00:00Z");
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+  return { start: start.toISOString().slice(0, 10), end: today };
 }
 
-function periodStart(period: JournalAnalyticsPeriod, now: Date) {
-  if (period === "ALL") return null;
+const durationBands = [
+  { limit: 30_000, label: "Under 30s" },
+  { limit: 60_000, label: "30s – <1m" },
+  { limit: 120_000, label: "1m – <2m" },
+  { limit: 300_000, label: "2m – <5m" },
+  { limit: 900_000, label: "5m – <15m" },
+  { limit: Infinity, label: "15m+" },
+] as const;
 
-  if (period === "YTD") {
-    return new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
-  }
-
-  const days = period === "30D" ? 30 : 90;
-  const start = new Date(now);
-  start.setDate(start.getDate() - days);
-  return start;
+function durationKey(trade: TradeApiModel) {
+  const ms = tradeDurationMs(trade);
+  return ms == null ? "UNKNOWN" : String(durationBands.findIndex((band) => ms < band.limit));
 }
 
 export function filterTradesForAnalytics(
@@ -108,11 +122,13 @@ export function filterTradesForAnalytics(
   filters: JournalAnalyticsFilters,
   now = new Date(),
 ) {
-  const start = periodStart(filters.period, now);
+  const bounds = periodBounds(filters, now);
 
   return trades.filter((trade) => {
-    if (start && tradeTimestamp(trade).getTime() < start.getTime()) {
-      return false;
+    if (bounds) {
+      const day = marketDateKey(trade.closedAt ?? trade.openedAt);
+      if (day === "invalid") return false;
+      if ("month" in bounds ? !day.startsWith(bounds.month + "-") : day < bounds.start || day > bounds.end) return false;
     }
 
     if (
@@ -235,7 +251,7 @@ export function calculateJournalAnalytics(
 ): JournalAnalytics {
   const filteredTrades = filterTradesForAnalytics(trades, filters, now);
   const closedTrades = filteredTrades
-    .filter((trade) => trade.status === "CLOSED")
+    .filter((trade) => calendarTradeDate(trade) != null && trade.netPnl != null && Number.isFinite(trade.netPnl))
     .sort((a, b) => tradeTimestamp(a).getTime() - tradeTimestamp(b).getTime());
 
   const wins = closedTrades.filter((trade) => trade.outcome === "WIN").length;
@@ -275,7 +291,7 @@ export function calculateJournalAnalytics(
 
   const dailyMap = new Map<string, { pnl: number; trades: number }>();
   for (const trade of closedTrades) {
-    const key = dateKey(tradeTimestamp(trade));
+    const key = calendarTradeDate(trade)!;
     const current = dailyMap.get(key) ?? { pnl: 0, trades: 0 };
     current.pnl += trade.netPnl ?? 0;
     current.trades += 1;
@@ -343,9 +359,14 @@ export function calculateJournalAnalytics(
     byDirection: breakdown(closedTrades, (trade) => trade.direction),
     byWeekday: breakdown(
       closedTrades,
-      (trade) => String(tradeTimestamp(trade).getDay()),
+      (trade) => String(new Date(calendarTradeDate(trade)! + "T00:00:00Z").getUTCDay()),
       (key) => weekdayLabels[Number(key)] ?? key,
-    ).sort((a, b) => Number(a.key) - Number(b.key)),
+    ).sort((a, b) => (Number(a.key) + 6) % 7 - (Number(b.key) + 6) % 7),
+    byDuration: breakdown(
+      closedTrades,
+      durationKey,
+      (key) => durationBands[Number(key)]?.label ?? "Unknown duration",
+    ).sort((a, b) => (a.key === "UNKNOWN" ? 99 : Number(a.key)) - (b.key === "UNKNOWN" ? 99 : Number(b.key))),
     bySetup: breakdown(closedTrades, (trade) => trade.setup?.trim() || "NO SETUP", (key) => key),
     byTag: breakdown(
       tagTrades,

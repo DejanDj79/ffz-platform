@@ -21,7 +21,7 @@ function Navigation({ month, account }: { month: string; account: string }) {
     <nav className={styles.navigation} aria-label="Journal sections">
       <div className={styles.tabs}>
         {tabs.map(([href, label]) => (
-          <Link key={href} href={href === "/journal" || href === "/journal/trades" ? calendarScopeHref(href, activeMonth, account) : href}
+          <Link key={href} href={href === "/journal" || href === "/journal/trades" || href === "/journal/analytics" ? calendarScopeHref(href, activeMonth, account) : href}
             aria-current={pathname === href ? "page" : undefined}>{label}</Link>
         ))}
       </div>
