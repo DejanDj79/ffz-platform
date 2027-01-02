@@ -4,7 +4,7 @@ import {
   shiftTradeReviewPerformanceAnchor,
   tradeReviewPerformanceBounds,
 } from "@/lib/journal/trade-review-performance";
-import { selectTradeReviewTrades, tradeDurationMs } from "@/lib/journal/trade-review";
+import { formatReviewDuration, formatReviewTimestamp, reviewScopeHref, selectTradeReviewTrades, tradeDurationMs } from "@/lib/journal/trade-review";
 import type { TradeApiModel } from "@/lib/journal/types";
 
 function trade(
@@ -57,6 +57,47 @@ describe("trade review viewer helpers", () => {
     );
 
     expect(result.map((item) => item.id)).toEqual(["newer", "older"]);
+  });
+
+  it("uses closing time rather than opening time, with stable ties", () => {
+    const result = selectTradeReviewTrades([
+      trade("late-open", { openedAt: "2026-09-04T13:35:00Z", closedAt: "2026-09-04T13:36:00Z" }),
+      trade("b", { openedAt: "2026-09-04T13:30:00Z", closedAt: "2026-09-04T13:40:00Z" }),
+      trade("a", { openedAt: "2026-09-04T13:30:00Z", closedAt: "2026-09-04T13:40:00Z" }),
+      trade("invalid", { closedAt: "invalid" }),
+      trade("missing", { closedAt: null }),
+    ]);
+    expect(result.map(({ id }) => id)).toEqual(["a", "b", "late-open"]);
+  });
+
+  it("combines ET closing month, challenge and instrument filters", () => {
+    const trades = [
+      trade("nov", { challengeId: "prop-a", closedAt: "2026-12-01T04:59:59Z" }),
+      trade("dec", { challengeId: "prop-a", closedAt: "2026-12-01T05:00:00Z" }),
+      trade("mini", { challengeId: "prop-a", closedAt: "2026-12-01T05:00:01Z", instrument: "NQ" }),
+      trade("other", { challengeId: "prop-b", closedAt: "2026-12-01T05:00:01Z" }),
+      trade("personal", { closedAt: "2026-12-01T05:00:01Z" }),
+    ];
+    expect(selectTradeReviewTrades(trades, "MNQ", "2026-12", "prop-a").map(({ id }) => id)).toEqual(["dec"]);
+    expect(selectTradeReviewTrades(trades, "ALL", "2026-11").map(({ id }) => id)).toEqual(["nov"]);
+    expect(selectTradeReviewTrades(trades, "ALL", "2026-12", "NONE").map(({ id }) => id)).toEqual(["personal"]);
+  });
+
+  it("keeps review deep links scoped and safely encodes values", () => {
+    expect(reviewScopeHref("", "ALL", "ALL")).toBe("/journal/review");
+    expect(reviewScopeHref("2026-12", "prop/a", "NQ", "trade+1")).toBe("/journal/review?month=2026-12&account=prop%2Fa&instrument=NQ&trade=trade%2B1");
+    expect(reviewScopeHref("not-a-month", "ALL", "ALL")).toBe("/journal/review");
+  });
+
+  it("formats ET timestamps and precise scalp durations", () => {
+    expect(formatReviewTimestamp("2026-12-01T05:00:01Z")).toContain("00:00:01");
+    expect(formatReviewTimestamp("invalid")).toBe("—");
+    const openedAt = "2026-09-04T13:30:00.000Z";
+    expect(formatReviewDuration(trade("fast", { openedAt, closedAt: "2026-09-04T13:30:00.500Z" }))).toBe("<1s");
+    expect(formatReviewDuration(trade("seconds", { openedAt, closedAt: "2026-09-04T13:30:07.900Z" }))).toBe("7s");
+    expect(formatReviewDuration(trade("minute", { openedAt, closedAt: "2026-09-04T13:31:00.999Z" }))).toBe("1m 0s");
+    expect(formatReviewDuration(trade("hour", { openedAt, closedAt: "2026-09-04T14:32:05.000Z" }))).toBe("1h 2m 5s");
+    expect(formatReviewDuration(trade("invalid", { openedAt, closedAt: "2026-09-04T13:29:59Z" }))).toBe("—");
   });
 
   it("calculates closed-trade duration", () => {

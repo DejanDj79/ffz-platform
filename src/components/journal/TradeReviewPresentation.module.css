@@ -1,179 +1,24 @@
-.toolbarRight {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.enterButton,
-.exitButton {
-  min-height: 36px;
-  padding: 0 13px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border-radius: var(--slate-radius);
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .06em;
-  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
-}
-
-.enterButton {
-  border: 1px solid color-mix(in srgb, var(--slate-secondary) 48%, transparent);
-  color: var(--slate-secondary);
-  background: color-mix(in srgb, var(--slate-secondary) 7%, transparent);
-}
-
-.enterButton:hover {
-  border-color: color-mix(in srgb, var(--slate-secondary) 68%, transparent);
-  color: var(--slate-text);
-  background: color-mix(in srgb, var(--slate-secondary) 12%, transparent);
-}
-
-.exitButton {
-  border: 1px solid color-mix(in srgb, var(--slate-accent) 48%, transparent);
-  color: var(--slate-accent);
-  background: color-mix(in srgb, var(--slate-accent) 7.5%, transparent);
-}
-
-.exitButton:hover {
-  border-color: color-mix(in srgb, var(--slate-accent) 70%, transparent);
-  color: var(--slate-text);
-  background: color-mix(in srgb, var(--slate-accent) 12%, transparent);
-}
-
-.modeHint {
-  color: var(--slate-muted);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  white-space: nowrap;
-}
-
-.presentationPage {
+.presentationPage.presentationPage {
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  width: 100vw;
+  z-index: 5000;
+  width: 100%;
   height: 100dvh;
-  padding: 10px;
+  max-height: 100dvh;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: auto;
   background: var(--slate-bg);
+  container-type: inline-size;
 }
-
-.presentationPage :global(*) {
-  box-sizing: border-box;
+.presentationToolbar { flex: 0 0 auto; }
+.presentationViewer { flex: 1 1 auto; min-height: 0; }
+.presentationImageStage { flex: 1 1 auto; min-height: 0; }
+.presentationImageStage.presentationImageStage > img { max-height: 70dvh; }
+.modeHint { color: var(--slate-muted); font-size: 11px; white-space: nowrap; }
+@container (max-width: 850px) {
+  .presentationViewer { flex: 0 0 auto; }
+  .presentationImageStage.presentationImageStage > img { max-height: 58dvh; }
 }
-
-.presentationPage .presentationToolbar {
-  flex: 0 0 auto;
-  min-height: 48px;
-  margin-bottom: 10px;
-  padding: 6px 10px;
-  align-items: center;
-}
-
-.presentationPage .presentationToolbar > div:first-child {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.presentationPage .presentationToolbar > div:first-child > span {
-  font-size: 12px;
-}
-
-.presentationPage .presentationToolbar select {
-  min-width: 130px;
-  min-height: 32px;
-  font-size: 14px;
-}
-
-.presentationPage .presentationToolbar .toolbarRight {
-  min-width: 0;
-  flex: 1;
-}
-
-.presentationPage .presentationViewer {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: auto;
-  grid-template-columns: minmax(0, 1fr) minmax(330px, 370px);
-  gap: 10px;
-}
-
-.presentationPage .presentationViewer > * {
-  min-height: 0;
-  height: 100%;
-}
-
-.presentationPage .presentationImageStage {
-  min-height: 0;
-}
-
-.presentationPage .presentationState {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-@media (max-width: 980px) {
-  .presentationPage {
-    overflow-y: auto;
-  }
-
-  .presentationPage .presentationViewer {
-    flex: none;
-    min-height: calc(100dvh - 78px);
-    grid-template-columns: 1fr;
-  }
-
-  .presentationPage .presentationViewer > * {
-    height: auto;
-  }
-
-  .presentationPage .presentationImageStage {
-    min-height: 58dvh;
-  }
-
-  .presentationPage .presentationViewer aside {
-    min-height: 430px;
-  }
-}
-
-@media (max-width: 680px) {
-  .toolbarRight {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .modeHint {
-    display: none;
-  }
-
-  .presentationPage {
-    padding: 7px;
-  }
-
-  .presentationPage .presentationToolbar {
-    gap: 7px;
-  }
-
-  .presentationPage .presentationToolbar > div:first-child {
-    width: 100%;
-  }
-
-  .presentationPage .presentationToolbar select {
-    flex: 1;
-    width: auto;
-  }
-
-  .presentationPage .presentationImageStage {
-    min-height: 50dvh;
-  }
-}
+@container (max-width: 520px) { .modeHint { display: none; } }
