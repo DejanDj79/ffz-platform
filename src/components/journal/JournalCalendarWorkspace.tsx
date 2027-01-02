@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { fetchChallenges } from "@/lib/challenges/api-client";
@@ -8,14 +7,14 @@ import type { Challenge } from "@/lib/challenges/types";
 import { fetchTrades, JOURNAL_TRADES_CHANGED_EVENT } from "@/lib/journal/api-client";
 import { ALL_ACCOUNTS, NO_CHALLENGE, accountOptions, buildJournalCalendar, calendarScopeHref, defaultCalendarDay, shiftCalendarMonth, validCalendarMonth } from "@/lib/journal/calendar";
 import { marketDateKey } from "@/lib/journal/market-time";
-import { calculateJournalStats } from "@/lib/journal/stats";
-import { tradeDurationMs } from "@/lib/journal/trade-review";
+import { dashboardPeriodResults } from "@/lib/dashboard/equity-period";
+import { TradingMetricCards } from "@/components/dashboard/TradingMetricCards";
+import { JournalCalendarTrades } from "./JournalCalendarTrades";
 import type { TradeApiModel } from "@/lib/journal/types";
 import styles from "./JournalCalendar.module.css";
 
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const dateFormat = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-const timeFormat = new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/New_York" });
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2, signDisplay: "exceptZero" });
 const compactUsd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 const money = (cents: number) => usd.format(cents / 100);
@@ -23,15 +22,6 @@ const valueClass = (cents: number) => cents > 0 ? styles.positive : cents < 0 ? 
 const dayClass = (cents: number, count: number) => !count ? styles.empty : cents > 0 ? styles.win : cents < 0 ? styles.loss : styles.flat;
 const tradeCount = (count: number) => `${count} ${count === 1 ? "trade" : "trades"}`;
 const dateLabel = (date: string) => dateFormat.format(new Date(date + "T00:00:00Z"));
-
-function duration(trade: TradeApiModel) {
-  const ms = tradeDurationMs(trade);
-  if (ms == null) return "—";
-  const seconds = Math.floor(ms / 1000);
-  if (seconds < 60) return `${seconds}s`;
-  const minutes = Math.floor(seconds / 60);
-  return minutes < 60 ? `${minutes}m ${seconds % 60}s` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-}
 
 export function JournalCalendarWorkspace() {
   const params = useSearchParams();
@@ -41,6 +31,7 @@ export function JournalCalendarWorkspace() {
   const month = validCalendarMonth(rawMonth) ? rawMonth : currentMonth;
   const account = params.get("account") || ALL_ACCOUNTS;
   const [selection, setSelection] = useState<{ month: string; account: string; day: string } | null>(null);
+  const [tableMode, setTableMode] = useState<"day" | "month">("day");
   const [data, setData] = useState<{ trades: TradeApiModel[]; challenges: Challenge[] } | null>(null);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
@@ -64,16 +55,17 @@ export function JournalCalendarWorkspace() {
 
   const accounts = useMemo(() => accountOptions(data?.challenges ?? [], data?.trades ?? []), [data]);
   const calendar = useMemo(() => buildJournalCalendar(data?.trades ?? [], month, account), [data, month, account]);
-  const stats = useMemo(() => calculateJournalStats(calendar.monthTrades), [calendar]);
+  const results = useMemo(() => dashboardPeriodResults(calendar.monthTrades, "Month", month + "-01"), [calendar, month]);
   const tradingDays = calendar.days.filter((day) => day.trades.length > 0);
   const winningDays = tradingDays.filter((day) => day.netCents > 0).length;
   const losingDays = tradingDays.filter((day) => day.netCents < 0).length;
   const selectedDate = selection?.month === month && selection.account === account ? selection.day : defaultCalendarDay(calendar.days, today);
   const selected = calendar.days.find((day) => day.date === selectedDate);
-  const dateStats = selected ? calculateJournalStats(selected.trades) : null;
+  const listTrades = tableMode === "month" ? calendar.monthTrades : selected?.trades ?? [];
 
   function changeScope(nextMonth: string, nextAccount: string) {
     setSelection(null);
+    setTableMode("day");
     window.history.replaceState(null, "", calendarScopeHref("/journal", nextMonth, nextAccount));
   }
 
@@ -97,11 +89,8 @@ export function JournalCalendarWorkspace() {
       </div>
       {error ? <div className={styles.status} role="alert">{error} <button type="button" onClick={() => setVersion((value) => value + 1)}>Retry</button></div> :
         !data ? <div className={styles.status} role="status">Loading Journal…</div> : <>
-          <section className={styles.metrics} aria-label="Monthly results">
-            <article><span>Net P&amp;L</span><strong className={valueClass(calendar.netCents)}>{money(calendar.netCents)}</strong><small>{tradingDays.length} trading days · after fees</small></article>
-            <article><span>Trades</span><strong>{stats.closedTrades}</strong><small>{stats.wins}W / {stats.losses}L / {stats.breakeven}BE</small></article>
-            <article><span>Win rate</span><strong>{stats.winRate == null ? "—" : stats.winRate + "%"}</strong><small>Excludes breakeven trades</small></article>
-            <article><span>Winning days</span><strong>{winningDays} / {tradingDays.length}</strong><small>{losingDays} losing · {tradingDays.length - winningDays - losingDays} break-even</small></article>
+          <section className={styles.monthMetrics} aria-label="Monthly results">
+            <TradingMetricCards results={results} ready label="Monthly trading statistics" />
           </section>
           <section className={styles.calendar} aria-label="Daily trading results">
             <div className={styles.weekHeader}>
@@ -112,9 +101,9 @@ export function JournalCalendarWorkspace() {
               <div className={styles.weekRow} key={index}>
                 {week.days.map((day, position) => day ? (
                   <button key={day.date} type="button" className={`${styles.day} ${dayClass(day.netCents, day.trades.length)}`}
-                    aria-pressed={selectedDate === day.date} aria-current={day.date === today ? "date" : undefined}
+                    aria-pressed={tableMode === "day" && selectedDate === day.date} aria-current={day.date === today ? "date" : undefined}
                     aria-label={`${dateLabel(day.date)}, ${day.trades.length ? money(day.netCents) + ", " + tradeCount(day.trades.length) : "no trades"}`}
-                    onClick={() => setSelection({ month, account, day: day.date })}>
+                    onClick={() => { setSelection({ month, account, day: day.date }); setTableMode("day"); }}>
                     <span className={styles.dayNumber}>{Number(day.date.slice(-2))}</span>
                     {day.trades.length > 0 ? <>
                       <strong className={styles.dayPnl} title={money(day.netCents)}><span className={styles.fullValue}>{money(day.netCents)}</span><span className={styles.compactValue}>{Math.abs(day.netCents) >= 100000 ? compactUsd.format(day.netCents / 100) : money(day.netCents)}</span></strong>
@@ -131,26 +120,19 @@ export function JournalCalendarWorkspace() {
             ))}
             <div className={styles.calendarFooter}>
               <div className={styles.legend}><span><i className={styles.win} />Profit</span><span><i className={styles.loss} />Loss</span><span><i className={styles.flat} />Break-even</span><span><i className={styles.empty} />No trades</span></div>
-              <span>Closed trades · New York time (ET)</span>
+              <span>{winningDays} profit / {losingDays} loss days · {tradingDays.length} trading days · ET</span>
             </div>
           </section>
-          {selected && dateStats && <section className={styles.detail} aria-label="Selected day trades">
-            <header className={styles.detailHeader}>
-              <div><h2>{dateLabel(selected.date)}</h2><small>{tradeCount(selected.trades.length)} · {dateStats.wins}W / {dateStats.losses}L / {dateStats.breakeven}BE</small></div>
-              <div className={styles.detailResults}><strong className={valueClass(selected.netCents)}>{money(selected.netCents)}</strong><small>Daily net P&amp;L</small></div>
-            </header>
-            {selected.trades.length ? <div className={styles.tableWrap}>
-              <table className={styles.tradeTable}>
-                <thead><tr><th>Closed (ET)</th><th>Instrument</th><th>Side</th><th>Contracts</th><th>Duration</th><th>Setup</th><th className={styles.numeric}>Net P&amp;L</th><th><span className={styles.srOnly}>Review</span></th></tr></thead>
-                <tbody>{selected.trades.map((trade) => <tr key={trade.id}>
-                  <td>{timeFormat.format(new Date(trade.closedAt!))}</td><td>{trade.instrument}</td><td>{trade.direction}</td><td>{trade.contracts}</td><td>{duration(trade)}</td><td>{trade.setup || "—"}</td>
-                  <td className={`${styles.numeric} ${valueClass(trade.netPnl!)}`}>{usd.format(trade.netPnl!)}</td>
-                  <td><Link href={`/journal/review?trade=${encodeURIComponent(trade.id)}`}>Review</Link></td>
-                </tr>)}</tbody>
-              </table>
-            </div> : <p className={styles.emptyDetail}>No closed trades for this day.</p>}
-            <footer className={styles.detailFooter}><Link href={calendarScopeHref("/journal/trades", month, account)}>View month trade history →</Link></footer>
-          </section>}
+          {selected && <JournalCalendarTrades
+            key={month + ":" + account + ":" + (tableMode === "day" ? selected.date : "month")}
+            trades={listTrades}
+            month={month}
+            account={account}
+            date={selected.date}
+            mode={tableMode}
+            onMode={setTableMode}
+            onSaved={(updated) => setData((current) => current ? { ...current, trades: current.trades.map((trade) => trade.id === updated.id ? updated : trade) } : current)}
+          />}
         </>}
     </main>
   );

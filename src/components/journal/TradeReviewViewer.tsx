@@ -7,7 +7,6 @@ import {
   fetchTradeAttachments,
   fetchTrades,
   tradeAttachmentImageUrl,
-  updateTradeViaApi,
 } from "@/lib/journal/api-client";
 import {
   selectTradeReviewTrades,
@@ -21,6 +20,7 @@ import {
 } from "@/lib/journal/types";
 import detailStyles from "./TradeReviewDetails.module.css";
 import { TradeReviewPerformance } from "./TradeReviewPerformance";
+import { TradeNoteEditor } from "./TradeNoteEditor";
 import presentationStyles from "./TradeReviewPresentation.module.css";
 import tabStyles from "./TradeReviewTabs.module.css";
 import styles from "./TradeReviewViewer.module.css";
@@ -95,35 +95,6 @@ function isKeyboardControlTarget(target: EventTarget | null) {
     ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName) ||
     target.closest("[contenteditable='true']") != null
   );
-}
-
-function TradeNoteEditor({ trade, onSaved }: { trade: TradeApiModel; onSaved: (trade: TradeApiModel) => void }) {
-  const [note, setNote] = useState(trade.notes ?? "");
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-
-  async function save() {
-    setSaving(true);
-    setMessage("");
-    setError("");
-    try {
-      const updated = await updateTradeViaApi(trade.id, { notes: note.trim() || null });
-      onSaved(updated);
-      setNote(updated.notes ?? "");
-      setMessage("Note saved.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to save note.");
-    } finally { setSaving(false); }
-  }
-
-  return <div className={styles.noteEditor}>
-    <label htmlFor="trade-review-note">Trade note (optional)</label>
-    <textarea id="trade-review-note" value={note} rows={6} maxLength={10000} onChange={(event) => { setNote(event.target.value); setMessage(""); }} disabled={saving} placeholder="Add a note about this trade…" />
-    <button type="button" disabled={saving || note.trim() === (trade.notes ?? "")} onClick={() => void save()}>{saving ? "Saving…" : "Save note"}</button>
-    {message && <small role="status">{message}</small>}
-    {error && <small role="alert">{error}</small>}
-  </div>;
 }
 
 export function TradeReviewViewer() {

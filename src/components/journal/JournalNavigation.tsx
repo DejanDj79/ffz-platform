@@ -12,7 +12,6 @@ const tabs = [
   ["/journal/trades", "Trades"],
   ["/journal/analytics", "Analytics"],
   ["/journal/review", "Trade Review"],
-  ["/weekly-review", "Weekly Review"],
 ];
 
 function Navigation({ month, account }: { month: string; account: string }) {
